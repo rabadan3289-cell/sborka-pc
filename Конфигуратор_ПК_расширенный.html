@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сборщик ПК — Конфигуратор</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --фон:#f0f4ff;--фон2:#fff;--фон3:#e8edf8;--фон4:#dde3f5;
+  --граница:#cdd5ed;--граница2:#b0bcd8;
+  --акцент:#4361ee;--акцент-т:#2f4ad0;--акцент-св:#eef0ff;
+  --текст:#1a1f3c;--текст2:#4a5270;--текст3:#8a93b5;
+  --зел:#15803d;--зел-ф:#f0fdf4;--зел-г:#86efac;
+  --жёл:#92400e;--жёл-ф:#fffbeb;--жёл-г:#fcd34d;
+  --кр:#b91c1c;--кр-ф:#fef2f2;--кр-г:#fca5a5;
+  --фиол:#7c3aed;--роз:#db2777;
+  --р:10px;--рб:16px;--рхб:22px;
+  --ш:'Nunito',sans-serif;
+  --тень:0 2px 12px rgba(67,97,238,.09),0 1px 4px rgba(0,0,0,.05);
+  --тень-б:0 8px 36px rgba(67,97,238,.14),0 2px 8px rgba(0,0,0,.07);
+}
+[data-тема="тёмная"]{
+  --фон:#0f1117;--фон2:#1a1d2e;--фон3:#222538;--фон4:#2a2e45;
+  --граница:#2e3250;--граница2:#3d4268;
+  --акцент-св:#1e2240;
+  --текст:#e8ecff;--текст2:#9ba3cc;--текст3:#5a6090;
+  --зел-ф:#0a2010;--жёл-ф:#1a1200;--кр-ф:#1a0808;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--ш);background:var(--фон);color:var(--текст);min-height:100vh;font-size:16px;transition:background .3s,color .3s}
+#экран-входа{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#dde8ff,#f0f4ff 55%,#f5e8ff);z-index:1000}
+[data-тема="тёмная"] #экран-входа{background:linear-gradient(135deg,#0a0d1a,#111328 55%,#150a2a)}
+.карта-входа{background:var(--фон2);border-radius:var(--рхб);padding:48px 44px;width:100%;max-width:460px;
+  box-shadow:var(--тень-б);border:1px solid var(--граница);animation:вход .45s cubic-bezier(.16,1,.3,1)}
+@keyframes вход{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.лого{display:flex;align-items:center;gap:14px;margin-bottom:36px}
+.лого-ик{width:54px;height:54px;background:linear-gradient(135deg,var(--акцент),var(--фиол));
+  border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:28px}
+.лого-н{font-size:27px;font-weight:900;color:var(--текст);letter-spacing:-.5px}
+.лого-н em{color:var(--акцент);font-style:normal}
+.вкл-ряд{display:flex;gap:4px;background:var(--фон3);border-radius:11px;padding:4px;margin-bottom:28px}
+.вкл{flex:1;padding:10px;text-align:center;font-size:15px;font-weight:700;color:var(--текст2);
+  cursor:pointer;border-radius:8px;transition:all .2s;user-select:none}
+.вкл.акт{background:var(--фон2);color:var(--акцент);box-shadow:0 2px 10px rgba(67,97,238,.14)}
+.форма{display:flex;flex-direction:column;gap:18px}
+.поле{display:flex;flex-direction:column;gap:7px}
+.мет{font-size:14px;font-weight:700;color:var(--текст2)}
+.вв{background:var(--фон3);border:1.5px solid var(--граница);border-radius:var(--р);
+  padding:13px 16px;font-size:16px;font-family:var(--ш);color:var(--текст);outline:none;transition:all .2s}
+.вв:focus{border-color:var(--акцент);box-shadow:0 0 0 3px rgba(67,97,238,.12);background:var(--фон2)}
+.вв::placeholder{color:var(--текст3)}
+.кн-вх{background:var(--акцент);border:none;border-radius:var(--р);padding:14px 24px;
+  font-size:16px;font-weight:800;font-family:var(--ш);color:#fff;cursor:pointer;transition:all .2s;margin-top:4px}
+.кн-вх:hover{background:var(--акцент-т);transform:translateY(-1px)}
+.ош-вх{font-size:14px;color:var(--кр);background:var(--кр-ф);border:1px solid var(--кр-г);border-radius:8px;padding:11px 14px;display:none}
+.подск-вх{font-size:13px;color:var(--текст3);text-align:center;margin-top:10px}
+#прил{display:none;min-height:100vh}
+.шапка{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.93);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--граница);padding:0 24px;height:64px;
+  display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 6px rgba(67,97,238,.07)}
+[data-тема="тёмная"] .шапка{background:rgba(26,29,46,.93)}
+.шапка-л{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:900;color:var(--текст)}
+.шапка-ик{width:36px;height:36px;background:linear-gradient(135deg,var(--акцент),var(--фиол));
+  border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.шапка-п{display:flex;align-items:center;gap:8px}
+.юзер{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--текст2)}
+.ав{width:32px;height:32px;background:linear-gradient(135deg,var(--акцент),var(--фиол));
+  border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff}
+.кн-вых{background:transparent;border:1.5px solid var(--граница2);border-radius:8px;
+  padding:6px 12px;font-size:13px;font-weight:700;font-family:var(--ш);color:var(--текст2);cursor:pointer;transition:all .2s}
+.кн-вых:hover{background:var(--фон3);color:var(--текст)}
+.кн-тема{background:var(--фон3);border:1.5px solid var(--граница);border-radius:8px;
+  width:36px;height:36px;cursor:pointer;font-size:16px;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.кн-тема:hover{background:var(--фон4)}
+.нав{display:flex;gap:2px;padding:0 24px;border-bottom:1px solid var(--граница);background:var(--фон2);overflow-x:auto}
+.нав-эл{padding:12px 16px;font-size:13px;font-weight:700;color:var(--текст3);cursor:pointer;
+  border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;user-select:none}
+.нав-эл.акт{color:var(--акцент);border-bottom-color:var(--акцент)}
+.нав-эл:hover{color:var(--текст2)}
+.стр{display:none;padding:20px 24px 40px;max-width:1400px;margin:0 auto}
+.стр.акт{display:block}
+.баннер{background:linear-gradient(135deg,var(--акцент),var(--фиол));border-radius:var(--рхб);
+  padding:28px 34px;display:flex;align-items:center;justify-content:space-between;
+  color:#fff;box-shadow:0 8px 32px rgba(67,97,238,.28);margin-bottom:20px;position:relative;overflow:hidden}
+.баннер::after{content:'⚡';position:absolute;right:160px;top:-10px;font-size:120px;opacity:.06;pointer-events:none}
+.баннер-т h2{font-size:24px;font-weight:900;letter-spacing:-.5px;margin-bottom:7px}
+.баннер-т p{font-size:14px;opacity:.85;max-width:460px;line-height:1.6}
+.баннер-ст{display:flex;gap:26px;flex-shrink:0}
+.ст{text-align:center}
+.ст-ч{font-size:24px;font-weight:900;display:block}
+.ст-п{font-size:11px;opacity:.75;display:block;margin-top:2px}
+.раскл{display:grid;grid-template-columns:1fr 380px;gap:16px;align-items:start}
+.загол{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+.загол-ик{width:30px;height:30px;background:var(--акцент-св);border:1.5px solid var(--граница);
+  border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.загол-н{font-size:15px;font-weight:800;color:var(--текст)}
+.панель{background:var(--фон2);border:1px solid var(--граница);border-radius:var(--рхб);padding:20px;box-shadow:var(--тень)}
+.фильтр-бюдж{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:12px 14px;
+  background:var(--фон3);border-radius:var(--рб);border:1px solid var(--граница)}
+.фильтр-бюдж label{font-size:13px;font-weight:700;color:var(--текст2);white-space:nowrap}
+input[type=range]{flex:1;height:5px;-webkit-appearance:none;background:var(--фон4);border-radius:3px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--акцент);cursor:pointer;box-shadow:0 2px 6px rgba(67,97,238,.3)}
+.фильтр-ч{font-size:14px;font-weight:800;color:var(--акцент);min-width:80px;text-align:right}
+.сп-комп{display:flex;flex-direction:column;gap:8px}
+.эл-комп{background:var(--фон3);border:1.5px solid var(--граница);border-radius:var(--рб);
+  padding:10px 13px;display:flex;align-items:flex-start;gap:11px;transition:all .2s}
+.эл-комп:hover{border-color:var(--граница2)}
+.эл-комп.выбр{border-color:rgba(67,97,238,.5);background:var(--акцент-св)}
+.эл-комп.конфл{border-color:rgba(185,28,28,.5);background:var(--кр-ф)}
+.ик-комп{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;margin-top:2px}
+.ик-с{background:#eef0ff}.ик-г{background:#eff6ff}.ик-з{background:#f0fdf4}
+.ик-ф{background:#fdf4ff}.ик-ж{background:#fffbeb}.ик-б{background:#ecfeff}.ик-ср{background:#faf5ff}
+[data-тема="тёмная"] .ик-с{background:#1e2240}[data-тема="тёмная"] .ик-г{background:#162040}
+[data-тема="тёмная"] .ик-з{background:#0a2010}[data-тема="тёмная"] .ик-ф{background:#200a40}
+[data-тема="тёмная"] .ик-ж{background:#201400}[data-тема="тёмная"] .ик-б{background:#0a1e20}
+[data-тема="тёмная"] .ик-ср{background:#180a30}
+.инфо-комп{flex:1;min-width:0}
+.мет-комп{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--текст3);margin-bottom:4px}
+.сп-выб{width:100%;background:transparent;border:none;font-size:13px;font-weight:700;
+  font-family:var(--ш);color:var(--текст);cursor:pointer;outline:none;appearance:none;-webkit-appearance:none}
+.сп-выб option{background:var(--фон2);color:var(--текст);font-size:13px}
+.подск-ком{font-size:12px;color:var(--кр);margin-top:5px;font-weight:600;line-height:1.4;
+  display:none;padding:6px 8px;background:rgba(185,28,28,.06);border-radius:6px;border-left:3px solid var(--кр)}
+.цена-комп{font-size:12px;color:var(--акцент);font-weight:800;margin-top:2px}
+.бок{display:flex;flex-direction:column;gap:12px}
+.сетка-м{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:7px}
+.карт-м{background:var(--фон3);border:1px solid var(--граница);border-radius:var(--рб);padding:12px}
+.мет-м{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--текст3);margin-bottom:6px}
+.зн-м{font-size:22px;font-weight:900;color:var(--текст)}
+.ед-м{font-size:11px;color:var(--текст3);margin-top:2px}
+.пол-тр{height:5px;background:var(--фон4);border-radius:4px;margin-top:8px;overflow:hidden}
+.пол-з{height:100%;border-radius:4px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.виз-бп{background:var(--фон3);border:1px solid var(--граница);border-radius:var(--рб);padding:13px}
+.пд-виз{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--текст3);margin-bottom:5px}
+.шк-м{display:flex;justify-content:space-between;font-size:11px;color:var(--текст3);margin-bottom:3px}
+.шк-бп{height:20px;background:var(--фон4);border-radius:5px;overflow:hidden;display:flex;border:1px solid var(--граница)}
+.сег-бп{height:100%;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.лег-бп{display:flex;gap:9px;margin-top:6px;font-size:11px;color:var(--текст3);flex-wrap:wrap}
+.т-лег{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:3px;vertical-align:middle}
+.итог-блок{background:linear-gradient(135deg,#1a1f3c,#2d3561);border-radius:var(--рхб);
+  padding:18px;color:#fff;box-shadow:0 8px 28px rgba(26,31,60,.25)}
+[data-тема="тёмная"] .итог-блок{background:linear-gradient(135deg,#0a0d1a,#151828)}
+.итог-н{font-size:12px;font-weight:700;opacity:.7;text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}
+.итог-сумма{font-size:30px;font-weight:900;letter-spacing:-.5px;margin-bottom:3px}
+.итог-дт{display:flex;flex-direction:column;gap:3px;margin-top:10px;font-size:11px;opacity:.75}
+.итог-стр{display:flex;justify-content:space-between}
+.итог-бар{height:3px;background:rgba(255,255,255,.15);border-radius:2px;margin-top:8px;overflow:hidden}
+.итог-бар-з{height:100%;background:rgba(255,255,255,.5);border-radius:2px;transition:width .5s}
+.пан-сов{background:var(--фон2);border:1px solid var(--граница);border-radius:var(--рхб);padding:16px 18px;box-shadow:var(--тень)}
+.сп-сов{display:flex;flex-direction:column;gap:5px}
+.стр-сов{display:flex;align-items:flex-start;gap:7px;font-size:12px;font-weight:600;
+  padding:7px 10px;border-radius:8px;line-height:1.4;animation:стр-п .3s ease}
+@keyframes стр-п{from{opacity:0;transform:translateX(-5px)}to{opacity:1;transform:translateX(0)}}
+.стр-сов.ок{background:var(--зел-ф);color:var(--зел);border:1px solid var(--зел-г)}
+.стр-сов.пр{background:var(--жёл-ф);color:var(--жёл);border:1px solid var(--жёл-г)}
+.стр-сов.ош{background:var(--кр-ф);color:var(--кр);border:1px solid var(--кр-г)}
+.стр-сов.инф{background:var(--фон3);color:var(--текст3);border:1px solid var(--граница)}
+.ик-стр{font-size:13px;flex-shrink:0;margin-top:1px}
+.пан-оц{background:var(--фон2);border:1px solid var(--граница);border-radius:var(--рхб);
+  padding:18px;display:flex;align-items:center;gap:14px;box-shadow:var(--тень)}
+.кр-оц{width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:26px;font-weight:900;flex-shrink:0;transition:all .4s}
+.оц-А{background:var(--зел-ф);color:var(--зел);border:2.5px solid var(--зел-г)}
+.оц-Б{background:#eff6ff;color:#1e40af;border:2.5px solid #93c5fd}
+.оц-В{background:var(--жёл-ф);color:var(--жёл);border:2.5px solid var(--жёл-г)}
+.оц-Ф{background:var(--кр-ф);color:var(--кр);border:2.5px solid var(--кр-г)}
+.оц-н{background:var(--фон3);color:var(--текст3);border:2.5px solid var(--граница2)}
+.инф-оц h3{font-size:14px;font-weight:800;margin-bottom:4px;color:var(--текст)}
+.инф-оц p{font-size:12px;color:var(--текст2);line-height:1.5}
+.фпс-блок{background:var(--фон2);border:1px solid var(--граница);border-radius:var(--рхб);padding:18px;box-shadow:var(--тень)}
+.фпс-сетка{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.фпс-карта{background:var(--фон3);border:1px solid var(--граница);border-radius:var(--рб);padding:11px;text-align:center}
+.фпс-игра{font-size:11px;font-weight:700;color:var(--текст2);margin-bottom:4px}
+.фпс-знач{font-size:19px;font-weight:900;color:var(--акцент)}
+.фпс-ед{font-size:10px;color:var(--текст3)}
+.пан-сборок{background:var(--фон2);border:1px solid var(--граница);border-radius:var(--рхб);padding:18px;margin-top:12px;box-shadow:var(--тень)}
+.сп-сборок{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.эл-сборки{background:var(--фон3);border:1.5px solid var(--граница);border-radius:var(--рб);
+  padding:10px 12px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:all .2s}
+.эл-сборки:hover{border-color:var(--акцент);background:var(--акцент-св)}
+.н-сборки{font-size:13px;font-weight:700;color:var(--текст)}
+.м-сборки{font-size:11px;color:var(--текст3);margin-top:2px}
+.кн-сб-р{display:flex;gap:4px}
+.кн-сб{background:transparent;border:1.5px solid var(--граница2);border-radius:6px;
+  padding:4px 8px;font-size:11px;font-weight:700;font-family:var(--ш);color:var(--текст2);cursor:pointer;transition:all .2s}
+.кн-сб:hover{background:var(--фон4);color:var(--текст)}
+.кн-сб.уд:hover{border-color:var(--кр);color:var(--кр)}
+.ряд-д{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.кн-д{flex:1;min-width:100px;background:var(--фон2);border:1.5px solid var(--граница2);border-radius:var(--р);
+  padding:9px 12px;font-size:12px;font-weight:700;font-family:var(--ш);color:var(--текст);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .2s;box-shadow:var(--тень)}
+.кн-д:hover{background:var(--акцент-св);border-color:var(--акцент);color:var(--акцент)}
+.кн-д.акц{background:var(--акцент);border-color:var(--акцент);color:#fff}
+.кн-д.акц:hover{background:var(--акцент-т);color:#fff}
+.кн-д.зел{background:var(--зел);border-color:var(--зел);color:#fff}
+.кн-д.зел:hover{background:#166534;color:#fff}
+.оверл{position:fixed;inset:0;background:rgba(26,31,60,.5);backdrop-filter:blur(6px);
+  z-index:500;display:flex;align-items:center;justify-content:center}
+.модал{background:var(--фон2);border:1px solid var(--граница);border-radius:var(--рхб);
+  padding:30px;width:100%;max-width:440px;box-shadow:var(--тень-б);animation:вход .3s cubic-bezier(.16,1,.3,1)}
+.модал h3{font-size:17px;font-weight:900;margin-bottom:6px;color:var(--текст)}
+.модал p{font-size:13px;color:var(--текст2);margin-bottom:16px}
+.кн-мод{display:flex;gap:8px}
+.увед{position:fixed;bottom:20px;right:20px;background:var(--текст);border-radius:var(--р);
+  padding:11px 16px;font-size:13px;font-weight:600;color:#fff;
+  box-shadow:0 8px 28px rgba(26,31,60,.25);z-index:9999;display:flex;align-items:center;gap:7px;
+  animation:пок-у .35s cubic-bezier(.16,1,.3,1);max-width:320px}
+@keyframes пок-у{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.пуст{text-align:center;padding:16px;color:var(--текст3);font-size:13px;font-weight:600}
+.дш-сетка{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.дш-карта{background:var(--фон2);border:1px solid var(--граница);border-radius:var(--рхб);
+  padding:16px;box-shadow:var(--тень);border-left:4px solid var(--акцент)}
+.дш-ик{font-size:22px;margin-bottom:7px;display:block}
+.дш-ч{font-size:24px;font-weight:900;color:var(--текст);display:block;margin-bottom:2px}
+.дш-м{font-size:12px;color:var(--текст3);font-weight:600}
+.дш-д{font-size:11px;font-weight:700;margin-top:4px;display:block}
+.дш-д.р{color:var(--зел)}.дш-д.п{color:var(--кр)}
+.дш-строка{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.рад-обёр{background:var(--фон2);border:1px solid var(--граница);border-radius:var(--рхб);padding:18px;box-shadow:var(--тень)}
+.рад-пд{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.рад-м{text-align:center;font-size:11px;color:var(--текст3);font-weight:700}
+.рад-пол{height:4px;background:var(--фон4);border-radius:3px;margin-top:3px;overflow:hidden}
+.рад-з{height:100%;border-radius:3px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+.ист-обёр{background:var(--фон2);border:1px solid var(--граница);border-radius:var(--рхб);padding:18px;box-shadow:var(--тень)}
+.ист-сп{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;margin-top:7px}
+.ист-эл{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--фон3);
+  border:1px solid var(--граница);border-radius:var(--р);cursor:pointer;transition:all .2s}
+.ист-эл:hover{border-color:var(--акцент);background:var(--акцент-св)}
+.ист-оц{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;flex-shrink:0}
+.ист-н{font-size:13px;font-weight:700;color:var(--текст)}
+.ист-м{font-size:11px;color:var(--текст3)}
+.маст-сетка{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:16px}
+.зад-карта{background:var(--фон2);border:2px solid var(--граница);border-radius:var(--рхб);
+  padding:16px;cursor:pointer;transition:all .25s;text-align:center;position:relative}
+.зад-карта:hover{border-color:var(--акцент);box-shadow:0 4px 16px rgba(67,97,238,.15);transform:translateY(-2px)}
+.зад-карта.выбр{border-color:var(--акцент);background:var(--акцент-св)}
+.зад-эм{font-size:34px;margin-bottom:9px;display:block}
+.зад-н{font-size:14px;font-weight:800;color:var(--текст);margin-bottom:3px}
+.зад-оп{font-size:11px;color:var(--текст2);line-height:1.4}
+.зад-бдж{position:absolute;top:7px;right:7px;font-size:10px;font-weight:800;
+  padding:2px 6px;border-radius:99px;background:var(--акцент);color:#fff;display:none}
+.зад-карта.выбр .зад-бдж{display:block}
+.бюдж-блок{background:var(--фон2);border:1px solid var(--граница);border-radius:var(--рхб);padding:18px;margin-bottom:14px;box-shadow:var(--тень)}
+.слайд-р{display:flex;align-items:center;gap:10px;margin-top:9px}
+.слайд-ч{font-size:17px;font-weight:900;color:var(--акцент);min-width:90px;text-align:right}
+.слайд-м{display:flex;justify-content:space-between;font-size:11px;color:var(--текст3);margin-top:4px}
+.кн-подб{width:100%;background:linear-gradient(135deg,var(--акцент),var(--фиол));
+  border:none;border-radius:var(--рб);padding:14px;font-size:15px;font-weight:800;
+  font-family:var(--ш);color:#fff;cursor:pointer;margin-bottom:16px;
+  transition:all .2s;box-shadow:0 4px 18px rgba(67,97,238,.3)}
+.кн-подб:hover{opacity:.92;transform:translateY(-1px)}
+.рез-маст{background:var(--фон2);border:1px solid var(--граница);border-radius:var(--рхб);padding:20px;box-shadow:var(--тень);display:none}
+.рез-шапка{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--граница)}
+.рез-оц{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;flex-shrink:0}
+.рез-компы{display:flex;flex-direction:column;gap:6px}
+.рез-строка{display:flex;align-items:center;gap:9px;padding:7px 10px;background:var(--фон3);border-radius:var(--р);border:1px solid var(--граница)}
+.рез-мет{font-size:10px;font-weight:800;text-transform:uppercase;color:var(--текст3);width:70px;flex-shrink:0}
+.рез-зн{font-size:12px;font-weight:700;color:var(--текст);flex:1}
+.рез-цена{font-size:11px;color:var(--акцент);font-weight:800;flex-shrink:0}
+.сов-блок{margin-top:12px;padding:12px;background:linear-gradient(135deg,var(--акцент-св),rgba(124,58,237,.07));
+  border-radius:var(--р);border:1px solid rgba(67,97,238,.15)}
+.сов-заг{font-size:12px;font-weight:800;color:var(--акцент);margin-bottom:6px}
+.сов-сп{display:flex;flex-direction:column;gap:4px}
+.сов-п{font-size:12px;color:var(--текст2);display:flex;gap:5px}
+.кн-прим{width:100%;background:var(--зел);border:none;border-radius:var(--р);
+  padding:11px;font-size:13px;font-weight:800;font-family:var(--ш);color:#fff;cursor:pointer;
+  margin-top:10px;transition:all .2s}
+.кн-прим:hover{background:#166534;transform:translateY(-1px)}
+.ум-блок{background:var(--фон2);border:1px solid var(--граница);border-radius:var(--рхб);padding:18px;box-shadow:var(--тень);margin-bottom:14px}
+.ум-сетка{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
+.ум-карта{border-radius:var(--рб);padding:12px;border:1px solid}
+.ум-карта.зел{background:var(--зел-ф);border-color:var(--зел-г);color:var(--зел)}
+.ум-карта.жёл{background:var(--жёл-ф);border-color:var(--жёл-г);color:var(--жёл)}
+.ум-карта.кр{background:var(--кр-ф);border-color:var(--кр-г);color:var(--кр)}
+.ум-карта.синий{background:#eff6ff;border-color:#93c5fd;color:#1e40af}
+[data-тема="тёмная"] .ум-карта.синий{background:#0a1525;border-color:#1e3a6e;color:#60a5fa}
+.ум-н{font-size:12px;font-weight:800;margin-bottom:4px}
+.ум-т{font-size:12px;line-height:1.5;font-weight:600}
+.сравн-под{background:linear-gradient(135deg,var(--акцент-св),rgba(124,58,237,.07));border:1px solid rgba(67,97,238,.2);
+  border-radius:var(--рб);padding:12px 16px;margin-bottom:14px;font-size:13px;color:var(--текст2)}
+.сравн-таб{width:100%;border-collapse:collapse;font-size:12px}
+.сравн-таб th{background:var(--фон3);padding:9px 12px;text-align:left;font-weight:800;color:var(--текст2);border-bottom:2px solid var(--граница)}
+.сравн-таб td{padding:8px 12px;border-bottom:1px solid var(--граница);color:var(--текст);vertical-align:middle}
+.сравн-таб tr:hover td{background:var(--акцент-св)}
+.з-ок{color:var(--зел);font-weight:900}.з-нет{color:var(--кр);font-weight:900}
+.бейдж{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px}
+.б-А{background:var(--зел-ф);color:var(--зел)}.б-Б{background:#eff6ff;color:#1e40af}
+.б-В{background:var(--жёл-ф);color:var(--жёл)}.б-Ф{background:var(--кр-ф);color:var(--кр)}
+.б-н{background:var(--фон3);color:var(--текст3)}
+.кр-блок{background:var(--фон2);border:1px solid var(--граница);border-radius:var(--рхб);padding:18px;margin-top:14px;box-shadow:var(--тень)}
+#кр-контейнер{display:flex;justify-content:center;margin:14px 0}
+.кр-ссылка{word-break:break-all;font-size:12px;color:var(--текст3);background:var(--фон3);
+  padding:10px;border-radius:var(--р);border:1px solid var(--граница);margin-top:8px}
+.загол-пч{display:none}
+@media print{
+  body{background:#fff!important;color:#000!important;font-size:13px}
+  .шапка,.нав,#экран-входа,#мод-сох,.увед,.ряд-д,.кн-сб-р,.кн-д,.фильтр-бюдж{display:none!important}
+  .стр{display:block!important;padding:0}
+  .раскл{grid-template-columns:1fr}
+  .загол-пч{display:block!important;font-size:20px;font-weight:900;text-align:center;margin-bottom:14px}
+  .пан-сборок,.рад-обёр,.кр-блок{display:none!important}
+  @page{margin:15mm}
+}
+@media(max-width:1100px){
+  .раскл{grid-template-columns:1fr}
+  .дш-сетка{grid-template-columns:repeat(2,1fr)}
+  .маст-сетка{grid-template-columns:repeat(2,1fr)}
+  .баннер{flex-direction:column;gap:16px;align-items:flex-start}
+}
+@media(max-width:640px){
+  .шапка{padding:0 12px}
+  .стр{padding:12px}
+  .карта-входа{padding:26px 18px;margin:12px}
+  .дш-сетка,.маст-сетка{grid-template-columns:1fr 1fr}
+  .дш-строка,.ум-сетка,.фпс-сетка{grid-template-columns:1fr}
+  .баннер-ст{display:none}
+}
+
+.эксп-сетка{display:grid;grid-template-columns:minmax(270px,340px) minmax(0,1fr);gap:14px;align-items:start}
+.эксп-пояс{margin-top:16px;padding:13px;background:var(--фон3);border-radius:10px;line-height:1.65;color:var(--текст2);font-size:13px}
+.эксп-стр{padding:12px 14px;margin:9px 0;border-radius:10px;border:1px solid var(--граница);background:var(--фон3);line-height:1.55;font-size:14px}
+.эксп-стр.ошибка{background:var(--кр-ф);border-color:var(--кр-г)}
+.эксп-стр.пред{background:var(--жёл-ф);border-color:var(--жёл-г)}
+.эксп-стр.готово{background:var(--зел-ф);border-color:var(--зел-г)}
+.эксп-стр strong{display:block;margin-bottom:3px}
+.эксп-резюме{padding:15px;border-radius:12px;background:var(--акцент-св);margin-bottom:12px;line-height:1.6}
+@media(max-width:800px){.эксп-сетка{grid-template-columns:1fr}}
+@media print{body.печать-эксп .стр{display:none!important}body.печать-эксп #стр-эксперт{display:block!important}body.печать-эксп .эксп-сетка{grid-template-columns:1fr}body.печать-эксп .эксп-сетка>.панель:first-child{display:none}}
+</style>
+</head>
+<body>
+<div id="файл-предупрежд" style="display:none;background:linear-gradient(135deg,#fffbeb,#fef3c7);
+  border-bottom:2px solid #fcd34d;padding:10px 24px;font-size:13px;color:#92400e;font-weight:600;
+  font-family:'Nunito',sans-serif">
+  ⚠️ Открыт как локальный файл — некоторые функции (QR-код, загрузка шрифтов) могут не работать. 
+  Для полной работы откройте через браузерный сервер: <code>npx serve .</code> или загрузите на Netlify.
+</div>
+<script>if(location.protocol==='file:')document.getElementById('файл-предупрежд').style.display='block'</script>
+<div id="экран-входа">
+  <div class="карта-входа">
+    <div class="лого"><div class="лого-ик">&#9889;</div><div class="лого-н">Сборщик<em>ПК</em></div></div>
+    <div class="вкл-ряд">
+      <div class="вкл акт" onclick="пвкл('вх')" id="вкл-вх">Войти</div>
+      <div class="вкл" onclick="пвкл('рг')" id="вкл-рг">Регистрация</div>
+    </div>
+    <div id="ош-вх" class="ош-вх"></div>
+    <div class="форма">
+      <div class="поле"><label class="мет">Имя пользователя</label><input class="вв" id="вв-л" type="text" placeholder="введите логин" autocomplete="username"></div>
+      <div class="поле" id="бл-им" style="display:none"><label class="мет">Ваше имя</label><input class="вв" id="вв-им" type="text" placeholder="как вас зовут?"></div>
+      <div class="поле"><label class="мет">Пароль</label><input class="вв" id="вв-п" type="password" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;" autocomplete="current-password"></div>
+      <button class="кн-вх" onclick="войти()" id="кн-вх">Войти</button>
+    </div>
+    <p class="подск-вх">Учебный вход: данные сохраняются только в этом браузере. Не используйте настоящий пароль.</p>
+  </div>
+</div>
+
+<div id="прил">
+  <nav class="шапка">
+    <div class="шапка-л"><div class="шапка-ик">&#9889;</div>Сборщик<em style="color:var(--акцент);font-style:normal">ПК</em></div>
+    <div class="шапка-п">
+      <div class="юзер"><div class="ав" id="ав-ш">?</div><span id="им-ш">—</span></div>
+      <button class="кн-тема" onclick="пТему()" title="Сменить тему" id="кн-тм">🌙</button>
+      <button class="кн-вых" onclick="выйти()">Выйти</button>
+    </div>
+  </nav>
+  <div class="нав">
+    <div class="нав-эл акт" onclick="пстр('конф',this)">&#128295; Конфигуратор</div>
+    <div class="нав-эл" onclick="пстр('дашб',this)">&#128202; Обзор сборок</div>
+    <div class="нав-эл" onclick="пстр('маст',this)">&#129302; Мастер подбора</div>
+    <div class="нав-эл" onclick="пстр('сравн',this)">&#9878; Сравнение</div>
+    <div class="нав-эл" onclick="пстр('анал',this)">&#129504; Анализ сборки</div>
+    <div class="нав-эл" onclick="пстр('экспорт',this)">&#128228; Сохранение и обмен</div>
+    <div class="нав-эл" onclick="пстр('эксперт',this);проверитьПокупку()">🛡️ Проверка перед покупкой</div>
+  </div>
+
+  <!-- КОНФИГУРАТОР -->
+  <div class="стр акт" id="стр-конф">
+    <div class="загол-пч">Конфигуратор ПК — Сборщик ПК</div>
+    <div class="баннер">
+      <div class="баннер-т"><h2>Собери свой идеальный ПК</h2><p>Выбирай компоненты, получай мгновенную проверку совместимости, ориентировочную стоимость и предварительную оценку питания и охлаждения.</p></div>
+      <div class="баннер-ст">
+        <div class="ст"><span class="ст-ч" id="ст-сб">0</span><span class="ст-п">сборок сохранено</span></div>
+        <div class="ст"><span class="ст-ч" id="ст-вт">—</span><span class="ст-п">Вт (оценка)</span></div>
+        <div class="ст"><span class="ст-ч" id="ст-оц">—</span><span class="ст-п">оценка сборки</span></div>
+      </div>
+    </div>
+    <div class="раскл">
+      <div>
+        <div class="панель">
+          <div class="загол"><div class="загол-ик">&#128295;</div><div class="загол-н">Выбор компонентов</div></div>
+          <div class="фильтр-бюдж">
+            <label>&#128176; Фильтр по бюджету:</label>
+            <input type="range" id="ф-бюдж" min="5000" max="300000" step="5000" value="300000" oninput="обнФильтр()">
+            <span class="фильтр-ч" id="ф-бюдж-ч">Все</span>
+          </div>
+          <div class="сп-комп" id="сп-комп"></div>
+        </div>
+        <div class="ряд-д">
+          <button class="кн-д акц" onclick="пмод()">&#128190; Сохранить</button>
+          <button class="кн-д зел" onclick="экспПДФ()">&#128196; PDF</button>
+          <button class="кн-д" onclick="рспч()">&#128424; Печать</button>
+          <button class="кн-д" onclick="сброс()">&#128260; Сбросить</button>
+        </div>
+        <div class="пан-сборок">
+          <div class="загол" style="margin-bottom:8px"><div class="загол-ик">&#128203;</div><div class="загол-н">Мои сборки</div></div>
+          <div class="сп-сборок" id="сп-сборок"><div class="пуст">Нет сохранённых сборок</div></div>
+        </div>
+      </div>
+      <div class="бок">
+        <div class="панель">
+          <div class="загол"><div class="загол-ик">&#128202;</div><div class="загол-н">Параметры системы</div></div>
+          <div class="сетка-м">
+            <div class="карт-м"><div class="мет-м">&#9889; Потребление</div><div class="зн-м" id="м-мощ">—</div><div class="ед-м">Вт, предварительная оценка</div><div class="пол-тр"><div class="пол-з" id="п-мощ" style="width:0%;background:var(--акцент)"></div></div></div>
+            <div class="карт-м"><div class="мет-м">&#127777; Лимит охлаждения</div><div class="зн-м" id="м-охл">—</div><div class="ед-м">Ватт кулер</div><div class="пол-тр"><div class="пол-з" id="п-охл" style="width:0%;background:var(--зел)"></div></div></div>
+            <div class="карт-м"><div class="мет-м">&#128267; Запас питания</div><div class="зн-м" id="м-бп">—</div><div class="ед-м">процентов</div><div class="пол-тр"><div class="пол-з" id="п-бп" style="width:0%;background:var(--зел)"></div></div></div>
+            <div class="карт-м"><div class="мет-м">&#127777; Загрузка охлаждения, оценка</div><div class="зн-м" id="м-нагр">—</div><div class="ед-м">% от лимита</div><div class="пол-тр"><div class="пол-з" id="п-нагр" style="width:0%;background:var(--зел)"></div></div></div>
+          </div>
+          <div class="виз-бп" style="margin-top:6px">
+            <div class="пд-виз">Распределение нагрузки блока питания</div>
+            <div class="шк-м"><span>0 Ватт</span><span id="мет-бп">— Ватт</span></div>
+            <div class="шк-бп">
+              <div class="сег-бп" id="сег-пр" style="width:0%;background:#4361ee"></div>
+              <div class="сег-бп" id="сег-вд" style="width:0%;background:#7c3aed"></div>
+              <div class="сег-бп" id="сег-сс" style="width:0%;background:#15803d"></div>
+            </div>
+            <div class="лег-бп">
+              <span><span class="т-лег" style="background:#4361ee"></span>Процессор</span>
+              <span><span class="т-лег" style="background:#7c3aed"></span>Видеокарта</span>
+              <span><span class="т-лег" style="background:#15803d"></span>Система</span>
+            </div>
+          </div>
+        </div>
+        <div class="итог-блок">
+          <div class="итог-н">&#128176; Стоимость сборки</div>
+          <div class="итог-сумма" id="итог-цена">0 ₽</div>
+          <div class="итог-дт" id="итог-дт"></div>
+          <div class="итог-бар"><div class="итог-бар-з" id="итог-прг" style="width:0%"></div></div>
+        </div>
+        <div class="фпс-блок">
+          <div class="загол"><div class="загол-ик">&#127918;</div><div class="загол-н">Условная оценка скорости в играх</div></div>
+          <div class="фпс-сетка" id="фпс-сетка"><div class="пуст" style="grid-column:1/-1">Выберите процессор и видеокарту</div></div>
+        </div>
+        <div class="пан-сов">
+          <div class="загол"><div class="загол-ик">&#9989;</div><div class="загол-н">Совместимость</div></div>
+          <div class="сп-сов" id="сп-сов"><div class="стр-сов инф"><span class="ик-стр">&#8505;</span>Выберите компоненты</div></div>
+        </div>
+        <div class="пан-оц">
+          <div class="кр-оц оц-н" id="кр-оц">—</div>
+          <div class="инф-оц"><h3 id="заг-оц">Оценка сборки</h3><p id="тк-оц">Выберите все компоненты для анализа.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ДАШБОРД -->
+  <div class="стр" id="стр-дашб">
+    <div class="дш-сетка">
+      <div class="дш-карта" style="border-left-color:var(--акцент)"><span class="дш-ик">&#128190;</span><span class="дш-ч" id="д-кол">0</span><span class="дш-м">Сборок сохранено</span><span class="дш-д р" id="д-л-оц">—</span></div>
+      <div class="дш-карта" style="border-left-color:var(--зел)"><span class="дш-ик">&#128176;</span><span class="дш-ч" id="д-мин-ц">—</span><span class="дш-м">Самая дешёвая сборка</span><span class="дш-д р" id="д-мин-н">—</span></div>
+      <div class="дш-карта" style="border-left-color:var(--фиол)"><span class="дш-ик">&#9889;</span><span class="дш-ч" id="д-мин-вт">—</span><span class="дш-м">Мин. потребление (Ватт)</span><span class="дш-д р" id="д-эфф">—</span></div>
+      <div class="дш-карта" style="border-left-color:var(--роз)"><span class="дш-ик">&#127942;</span><span class="дш-ч" id="д-рейт">—</span><span class="дш-м">Лучшая оценка</span><span class="дш-д р" id="д-л-н">нет сборок</span></div>
+    </div>
+    <div class="дш-строка">
+      <div class="рад-обёр">
+        <div class="загол"><div class="загол-ик">&#128293;</div><div class="загол-н">Профиль производительности</div></div>
+        <canvas id="рад-хол" width="300" height="200"></canvas>
+        <div class="рад-пд" id="рад-пд"></div>
+      </div>
+      <div class="ист-обёр">
+        <div class="загол"><div class="загол-ик">&#128336;</div><div class="загол-н">История сборок</div></div>
+        <div class="ист-сп" id="ист-сп"><div class="пуст">Нет сборок</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МАСТЕР -->
+  <div class="стр" id="стр-маст">
+    <div class="баннер" style="margin-bottom:16px">
+      <div class="баннер-т"><h2>&#129302; Мастер подбора конфигурации</h2><p>Выберите задачи и бюджет — система подберёт оптимальную сборку с расчётом стоимости.</p></div>
+    </div>
+    <div class="панель" style="margin-bottom:12px">
+      <div class="загол"><div class="загол-ик">&#127919;</div><div class="загол-н">Для каких задач нужен компьютер?</div></div>
+      <div class="маст-сетка" id="маст-зад"></div>
+    </div>
+    <div class="бюдж-блок">
+      <div class="загол"><div class="загол-ик">&#128176;</div><div class="загол-н">Бюджет на сборку</div></div>
+      <div class="слайд-р"><input type="range" id="сл-бюдж" min="20000" max="400000" step="5000" value="80000" oninput="обнБюдж()"><span class="слайд-ч" id="зн-бюдж">80 000 ₽</span></div>
+      <div class="слайд-м"><span>20 000 ₽</span><span>200 000 ₽</span><span>400 000 ₽</span></div>
+    </div>
+    <button class="кн-подб" onclick="запМаст()">&#129302; Подобрать оптимальную конфигурацию</button>
+    <div class="рез-маст" id="рез-маст"></div>
+  </div>
+
+  <!-- СРАВНЕНИЕ -->
+  <div class="стр" id="стр-сравн">
+    <div class="баннер" style="margin-bottom:16px">
+      <div class="баннер-т"><h2>&#9878; Сравнение сборок</h2><p>Сравните все сохранённые конфигурации в одной таблице.</p></div>
+    </div>
+    <div class="панель">
+      <div class="сравн-под">&#128161; Нажмите на строку — сборка загрузится в Конфигуратор</div>
+      <div id="табл-сравн" style="overflow-x:auto"><div class="пуст">Нет сборок для сравнения</div></div>
+    </div>
+  </div>
+
+  <!-- УМНЫЙ АНАЛИЗ -->
+  <div class="стр" id="стр-анал">
+    <div class="баннер" style="margin-bottom:16px">
+      <div class="баннер-т"><h2>&#129504; Анализ сборки сборки</h2><p>Анализ перегрева, бутылочного горлышка, соотношения цена/производительность и советы по апгрейду.</p></div>
+    </div>
+    <div class="ум-блок">
+      <div class="загол"><div class="загол-ик">&#129504;</div><div class="загол-н">Анализ текущей конфигурации</div></div>
+      <div class="ум-сетка" id="ум-сетка"><div class="пуст" style="grid-column:1/-1">Соберите конфигурацию в разделе «Конфигуратор»</div></div>
+    </div>
+    <div class="ум-блок" id="ум-апгр-блок" style="display:none">
+      <div class="загол"><div class="загол-ик">&#128640;</div><div class="загол-н">Рекомендации по апгрейду</div></div>
+      <div id="ум-апгр"></div>
+    </div>
+  </div>
+
+  <!-- ЭКСПОРТ И QR -->
+  <div class="стр" id="стр-экспорт">
+    <div class="баннер" style="margin-bottom:16px">
+      <div class="баннер-т"><h2>&#128228; Сохранение и обмен-код сборки</h2><p>Поделитесь конфигурацией через QR-код — откройте на любом устройстве. Экспортируйте в PDF или получите ссылку.</p></div>
+    </div>
+    <div class="дш-строка">
+      <div class="кр-блок">
+        <div class="загол"><div class="загол-ик">&#9633;</div><div class="загол-н">QR-код текущей сборки</div></div>
+        <p style="font-size:13px;color:var(--текст2);margin-bottom:8px">Отсканируйте QR-код чтобы открыть сборку на другом устройстве</p>
+        <div id="кр-контейнер"></div>
+        <div class="кр-ссылка" id="кр-ссылка">Выберите компоненты в Конфигураторе для генерации QR-кода</div>
+        <div class="ряд-д" style="margin-top:10px">
+          <button class="кн-д акц" onclick="генКР()">&#9633; Обновить QR</button>
+          <button class="кн-д" onclick="копСсылку()">&#128203; Скопировать ссылку</button>
+        </div>
+      </div>
+      <div class="ум-блок" style="margin-bottom:0">
+        <div class="загол"><div class="загол-ик">&#128196;</div><div class="загол-н">Экспорт конфигурации</div></div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+          <button class="кн-д акц" style="justify-content:flex-start" onclick="экспПДФ()">&#128196; Экспорт в PDF с логотипом и таблицей</button>
+          <button class="кн-д" style="justify-content:flex-start" onclick="экспJSON()">&#128209; Экспорт конфигурации в JSON-файл</button>
+          <button class="кн-д" style="justify-content:flex-start" onclick="импортJSON()">&#128228; Импорт конфигурации из JSON-файла</button>
+          <button class="кн-д" style="justify-content:flex-start" onclick="экспТекст()">&#128196; Копировать список компонентов</button>
+          <input type="file" id="фл-импорт" accept=".json" style="display:none" onchange="обрИмпорт(this)">
+        </div>
+        <div style="margin-top:14px;padding:12px;background:var(--фон3);border-radius:var(--рб);border:1px solid var(--граница)">
+          <div style="font-size:12px;font-weight:800;color:var(--текст2);margin-bottom:8px">&#128196; Серверные скрипты (скачать)</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <button class="кн-д" style="justify-content:flex-start;font-size:12px" onclick="скачатьСкрипт('парсер')">&#128013; Python: парсер цен DNS/Citilink</button>
+            <button class="кн-д" style="justify-content:flex-start;font-size:12px" onclick="скачатьСкрипт('сервер')">&#128196; Node.js: серверная часть с SQLite</button>
+            <button class="кн-д" style="justify-content:flex-start;font-size:12px" onclick="скачатьСкрипт('инструкция')">&#128214; Инструкция по развёртыванию</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<!-- РАСШИРЕНИЕ: ПРОВЕРКА ПЕРЕД ПОКУПКОЙ -->
+<div class="стр" id="стр-эксперт">
+  <div class="баннер"><div class="баннер-т"><h2>🛡️ Проверка перед покупкой</h2><p>Сначала проверим, можно ли собрать компьютер, затем объясним ошибки и что необходимо уточнить у продавца.</p></div></div>
+  <div class="эксп-сетка">
+   <div class="панель"><div class="загол"><div class="загол-ик">🎯</div><div class="загол-н">Ваши требования</div></div>
+     <label class="мет" for="эксп-цель">Для каких задач нужен компьютер?</label>
+     <select id="эксп-цель" class="вв" style="width:100%;margin:8px 0 16px" onchange="проверитьПокупку()"><option value="обычный">Учёба и офис</option><option value="игры">Игры</option><option value="работа">Программирование и сложные задачи</option><option value="нейросети">Работа с нейросетями</option></select>
+     <label class="мет" for="эксп-бюдж">Ваш максимальный бюджет, рублей</label>
+     <input id="эксп-бюдж" class="вв" style="width:100%;margin:8px 0 12px" type="number" min="0" value="120000" oninput="проверитьПокупку()">
+     <button class="кн-д акц" style="width:100%;margin:6px 0" onclick="проверитьПокупку()">🔍 Проверить выбранную сборку</button>
+     <button class="кн-д" style="width:100%;margin:6px 0" onclick="печатьПроверки()">🖨️ Сохранить заключение в PDF</button>
+     <div class="эксп-пояс">Цены в каталоге демонстрационные, не являются предложениями магазинов. Совместимость кулера с креплением и корпуса с видеокартой нуждается в проверке по документации точных моделей. Без накопителя, операционной системы и периферии стоимость компьютера неполная.</div>
+   </div>
+   <div class="панель"><div class="загол"><div class="загол-ик">📋</div><div class="загол-н">Заключение и необходимые действия</div></div><div id="эксп-результат" aria-live="polite">Выберите комплектующие в разделе «Конфигуратор».</div></div>
+  </div>
+</div>
+
+</div>
+
+<div id="мод-сох" style="display:none">
+  <div class="оверл" onclick="if(event.target===this)змод()">
+    <div class="модал">
+      <h3>&#128190; Сохранить сборку</h3>
+      <p>Введите название для конфигурации</p>
+      <div class="поле" style="margin-bottom:14px"><label class="мет">Название сборки</label><input class="вв" id="вв-нс" type="text" placeholder="Игровой ПК 2025" maxlength="40"></div>
+      <div class="кн-мод">
+        <button class="кн-д акц" style="border-radius:var(--р);padding:10px" onclick="схСборку()">Сохранить</button>
+        <button class="кн-вых" onclick="змод()">Отмена</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const БД={
+  процессор:{
+    "r5-5600x":{н:"AMD Ryzen 5 5600X",тдп:65,сокет:"AM4",озу:"DDR4",цена:11500,б:60},
+    "r5-7600x":{н:"AMD Ryzen 5 7600X",тдп:105,сокет:"AM5",озу:"DDR5",цена:17000,б:70},
+    "r7-5700x":{н:"AMD Ryzen 7 5700X",тдп:65,сокет:"AM4",озу:"DDR4",цена:13500,б:65},
+    "r7-5800x3d":{н:"AMD Ryzen 7 5800X3D (с трёхмерным кэшем)",тдп:105,сокет:"AM4",озу:"DDR4",цена:22000,б:85},
+    "r7-7700x":{н:"AMD Ryzen 7 7700X",тдп:105,сокет:"AM5",озу:"DDR5",цена:24000,б:80},
+    "r9-7900x":{н:"AMD Ryzen 9 7900X (12 ядер)",тдп:170,сокет:"AM5",озу:"DDR5",цена:32000,б:90},
+    "r9-7950x":{н:"AMD Ryzen 9 7950X (16 ядер)",тдп:170,сокет:"AM5",озу:"DDR5",цена:48000,б:98},
+    "r9-7950x3d":{н:"AMD Ryzen 9 7950X3D (16 ядер, трёхмерный кэш)",тдп:120,сокет:"AM5",озу:"DDR5",цена:62000,б:100},
+    "i5-12400f":{н:"Intel Core i5-12400F (6 ядер)",тдп:65,сокет:"LGA1700",озу:"DDR4",цена:10500,б:58},
+    "i5-13600k":{н:"Intel Core i5-13600K (14 ядер)",тдп:125,сокет:"LGA1700",озу:"DDR4/5",цена:19000,б:76},
+    "i5-14600k":{н:"Intel Core i5-14600K (14 ядер)",тдп:125,сокет:"LGA1700",озу:"DDR4/5",цена:22500,б:79},
+    "i7-13700k":{н:"Intel Core i7-13700K (16 ядер)",тдп:125,сокет:"LGA1700",озу:"DDR4/5",цена:29000,б:86},
+    "i7-14700k":{н:"Intel Core i7-14700K (20 ядер)",тдп:125,сокет:"LGA1700",озу:"DDR4/5",цена:35000,б:89},
+    "i9-13900k":{н:"Intel Core i9-13900K (24 ядра)",тдп:253,сокет:"LGA1700",озу:"DDR4/5",цена:46000,б:95},
+    "i9-14900k":{н:"Intel Core i9-14900K (24 ядра)",тдп:253,сокет:"LGA1700",озу:"DDR4/5",цена:54000,б:97},
+  },
+  плата:{
+    "b550-atx":{н:"ASUS Prime B550-F Gaming — AM4, DDR4, полноразмерная ATX",сокет:"AM4",озу:"DDR4",форм:"ATX",цена:9000},
+    "x570-atx":{н:"MSI MAG X570S Tomahawk MAX — AM4, DDR4, полноразмерная ATX",сокет:"AM4",озу:"DDR4",форм:"ATX",цена:14000},
+    "b650-atx":{н:"ASUS TUF Gaming B650-Plus — AM5, DDR5, полноразмерная ATX",сокет:"AM5",озу:"DDR5",форм:"ATX",цена:15500},
+    "x670e-atx":{н:"Gigabyte X670E Aorus Master — AM5, DDR5, полноразмерная ATX",сокет:"AM5",озу:"DDR5",форм:"ATX",цена:31000},
+    "b660-matx":{н:"ASRock B660M Pro RS — LGA1700, DDR4, компактная плата Micro-ATX",сокет:"LGA1700",озу:"DDR4",форм:"mATX",цена:8000},
+    "z690-d4-atx":{н:"MSI PRO Z690-A DDR4 — LGA1700, DDR4, полноразмерная ATX",сокет:"LGA1700",озу:"DDR4",форм:"ATX",цена:14000},
+    "z690-d5-atx":{н:"ASUS ROG Strix Z690-F — LGA1700, DDR5, полноразмерная ATX",сокет:"LGA1700",озу:"DDR5",форм:"ATX",цена:26000},
+    "z790-d4-atx":{н:"ASUS ProArt Z790 Creator — LGA1700, DDR4/DDR5, полноразмерная ATX",сокет:"LGA1700",озу:"DDR4/5",форм:"ATX",цена:33000},
+    "z790-d5-atx":{н:"MSI MEG Z790 Ace — LGA1700, DDR5, полноразмерная ATX (флагман)",сокет:"LGA1700",озу:"DDR5",форм:"ATX",цена:39000},
+    "b760-matx":{н:"Gigabyte B760M DS3H — LGA1700, DDR4, компактная Micro-ATX",сокет:"LGA1700",озу:"DDR4",форм:"mATX",цена:7000},
+  },
+  видеокарта:{
+    "rtx3060":{н:"NVIDIA GeForce RTX 3060 12 гигабайт",тдп:170,цена:27000,б:55,пам:12},
+    "rtx3060ti":{н:"NVIDIA GeForce RTX 3060 Ti 8 гигабайт",тдп:200,цена:32000,б:65,пам:8},
+    "rtx3070":{н:"NVIDIA GeForce RTX 3070 8 гигабайт",тдп:220,цена:38000,б:72,пам:8},
+    "rtx3080-10":{н:"NVIDIA GeForce RTX 3080 10 гигабайт",тдп:320,цена:55000,б:83,пам:10},
+    "rtx4060":{н:"NVIDIA GeForce RTX 4060 8 гигабайт",тдп:115,цена:29000,б:60,пам:8},
+    "rtx4060ti-8":{н:"NVIDIA GeForce RTX 4060 Ti 8 гигабайт",тдп:165,цена:38000,б:68,пам:8},
+    "rtx4060ti-16":{н:"NVIDIA GeForce RTX 4060 Ti 16 гигабайт",тдп:165,цена:44000,б:71,пам:16},
+    "rtx4070":{н:"NVIDIA GeForce RTX 4070 12 гигабайт",тдп:200,цена:54000,б:80,пам:12},
+    "rtx4070s":{н:"NVIDIA GeForce RTX 4070 Super 12 гигабайт",тдп:220,цена:64000,б:85,пам:12},
+    "rtx4070ti-s":{н:"NVIDIA GeForce RTX 4070 Ti Super 16 гигабайт",тдп:285,цена:82000,б:91,пам:16},
+    "rtx4080s":{н:"NVIDIA GeForce RTX 4080 Super 16 гигабайт",тдп:320,цена:105000,б:95,пам:16},
+    "rtx4090":{н:"NVIDIA GeForce RTX 4090 24 гигабайта",тдп:450,цена:155000,б:100,пам:24},
+    "rx6600xt":{н:"AMD Radeon RX 6600 XT 8 гигабайт",тдп:160,цена:21000,б:52,пам:8},
+    "rx6700xt":{н:"AMD Radeon RX 6700 XT 12 гигабайт",тдп:230,цена:34000,б:65,пам:12},
+    "rx6800xt":{н:"AMD Radeon RX 6800 XT 16 гигабайт",тдп:300,цена:48000,б:78,пам:16},
+    "rx7600":{н:"AMD Radeon RX 7600 8 гигабайт",тдп:165,цена:23500,б:58,пам:8},
+    "rx7700xt":{н:"AMD Radeon RX 7700 XT 12 гигабайт",тдп:245,цена:37000,б:70,пам:12},
+    "rx7800xt":{н:"AMD Radeon RX 7800 XT 16 гигабайт",тдп:263,цена:47000,б:78,пам:16},
+    "rx7900xt":{н:"AMD Radeon RX 7900 XT 20 гигабайт",тдп:315,цена:69000,б:88,пам:20},
+    "rx7900xtx":{н:"AMD Radeon RX 7900 XTX 24 гигабайта",тдп:355,цена:85000,б:93,пам:24},
+  },
+  память:{
+    "8-ddr4-3200":{н:"8 гигабайт DDR4-3200 (1×8 ГБ) — минимум для системы",тип:"DDR4",тдп:3,цена:2000},
+    "16-ddr4-3200":{н:"16 гигабайт DDR4-3200 (2×8 ГБ) — стандарт для игр",тип:"DDR4",тдп:5,цена:4000},
+    "32-ddr4-3600":{н:"32 гигабайта DDR4-3600 (2×16 ГБ) — для разработки",тип:"DDR4",тдп:7,цена:7500},
+    "64-ddr4-3600":{н:"64 гигабайта DDR4-3600 (4×16 ГБ) — рабочая станция",тип:"DDR4",тдп:12,цена:14000},
+    "16-ddr5-4800":{н:"16 гигабайт DDR5-4800 (2×8 ГБ) — старт нового поколения",тип:"DDR5",тдп:8,цена:6000},
+    "32-ddr5-5600":{н:"32 гигабайта DDR5-5600 (2×16 ГБ) — скоростная DDR5",тип:"DDR5",тдп:10,цена:10000},
+    "32-ddr5-6000":{н:"32 гигабайта DDR5-6000 (2×16 ГБ) — разгонная DDR5",тип:"DDR5",тдп:10,цена:12500},
+    "64-ddr5-6000":{н:"64 гигабайта DDR5-6000 (4×16 ГБ) — профессиональный уровень",тип:"DDR5",тдп:18,цена:23000},
+    "128-ddr5-4800":{н:"128 гигабайт DDR5-4800 (4×32 ГБ) — максимум для рабочей станции",тип:"DDR5",тдп:28,цена:44000},
+  },
+  охлаждение:{
+    "box-65":{н:"Боксовый кулер от производителя — до 65 Ватт",макс:65,цена:0},
+    "zalman-cnps":{н:"Zalman CNPS7600 — компактный башенный кулер до 95 Ватт",макс:95,цена:1500},
+    "deepcool-ak400":{н:"DeepCool AK400 — эффективный башенный кулер до 120 Ватт",макс:120,цена:3000},
+    "noctua-u12s":{н:"Noctua NH-U12S — бесшумный башенный 120 мм до 130 Ватт",макс:130,цена:5500},
+    "bequiet-dk4":{н:"be quiet! Dark Rock 4 — тихий башенный до 160 Ватт",макс:160,цена:4500},
+    "noctua-d15":{н:"Noctua NH-D15 — топовый двухбашенный кулер до 250 Ватт",макс:250,цена:8000},
+    "corsair-h100i":{н:"Corsair iCUE H100i — жидкостное охлаждение 240 мм до 200 Ватт",макс:200,цена:9000},
+    "corsair-h150i":{н:"Corsair iCUE H150i — жидкостное охлаждение 360 мм до 280 Ватт",макс:280,цена:12000},
+    "nzxt-kraken-360":{н:"NZXT Kraken 360 — элитное жидкостное охлаждение 360 мм до 300 Ватт",макс:300,цена:18000},
+    "ekwb-custom":{н:"Пользовательский контур EKWB — до 450 Ватт тепловой мощности",макс:450,цена:35000},
+  },
+  питание:{
+    "400":{н:"400 Ватт — сертификат 80 Plus Bronze (базовый)",вт:400,цена:3000},
+    "500":{н:"500 Ватт — сертификат 80 Plus Bronze",вт:500,цена:3800},
+    "550":{н:"550 Ватт — сертификат 80 Plus Gold",вт:550,цена:5000},
+    "650":{н:"650 Ватт — сертификат 80 Plus Gold (рекомендуемый)",вт:650,цена:6500},
+    "750":{н:"750 Ватт — сертификат 80 Plus Gold",вт:750,цена:8000},
+    "850":{н:"850 Ватт — сертификат 80 Plus Platinum",вт:850,цена:11000},
+    "1000":{н:"1000 Ватт — сертификат 80 Plus Platinum",вт:1000,цена:14000},
+    "1200":{н:"1200 Ватт — сертификат 80 Plus Titanium (флагманский)",вт:1200,цена:20000},
+  },
+  корпус:{
+    "matx-mini":{н:"Компактная башня Micro-ATX — подходит для Micro-ATX и Mini-ITX плат",фф:["mATX","Mini-ITX"],цена:4500},
+    "atx-basic":{н:"Стандартная башня ATX без предустановленных вентиляторов — ATX и Micro-ATX",фф:["ATX","mATX"],цена:5500},
+    "atx-fan3":{н:"Стандартная башня ATX с тремя предустановленными 120-мм вентиляторами",фф:["ATX","mATX"],цена:7500},
+    "atx-glass":{н:"Башня ATX с боковым закалённым стеклом и RGB подсветкой",фф:["ATX","mATX"],цена:9000},
+    "atx-airflow":{н:"Башня ATX с оптимизированным продуванием и сетчатой передней панелью",фф:["ATX","mATX"],цена:8500},
+    "full-atx":{н:"Полная башня Full Tower — ATX, Micro-ATX, расширенный ATX",фф:["ATX","mATX","eATX"],цена:12000},
+    "full-premium":{н:"Полная башня Premium с отличным охлаждением — все форм-факторы",фф:["ATX","mATX","eATX","Mini-ITX"],цена:19000},
+  }
+};
+
+const КОНФ_Ф=[
+  {к:'процессор',мет:'Процессор (центральный процессор)',ик:'🖥️',цв:'ик-с'},
+  {к:'плата',мет:'Материнская плата',ик:'🗂️',цв:'ик-г'},
+  {к:'память',мет:'Оперативная память',ик:'💾',цв:'ик-з'},
+  {к:'видеокарта',мет:'Видеокарта (графический процессор)',ик:'🎮',цв:'ик-ф'},
+  {к:'питание',мет:'Блок питания',ик:'⚡',цв:'ик-ж'},
+  {к:'охлаждение',мет:'Система охлаждения процессора',ик:'❄️',цв:'ик-б'},
+  {к:'корпус',мет:'Корпус компьютера',ик:'📦',цв:'ик-ср'},
+];
+
+const ПДС_СОКЕТ={
+  "AM4":{"AM5":"Процессор AMD Ryzen 5000 использует сокет AM4. Ваша плата рассчитана на AM5 (Ryzen 7000). Нужна плата серии B550/X570 или процессор Ryzen 7000.",
+    "LGA1700":"Это плата для процессоров Intel с разъёмом LGA1700. Для AMD нужна плата с сокетом AM4 (серии B550, X570) или выберите процессор Intel."},
+  "AM5":{"AM4":"Процессор AMD Ryzen 7000 использует сокет AM5. Ваша плата рассчитана на AM4 (Ryzen 5000). Нужна плата серии B650/X670 или процессор Ryzen 5000.",
+    "LGA1700":"Это плата для процессоров Intel. Для AMD Ryzen 7000 нужна плата с сокетом AM5 (B650, X670) или выберите процессор Intel."},
+  "LGA1700":{"AM4":"Это плата для Intel с сокетом LGA1700. Процессор AMD использует сокет AM4 — нужна плата AMD (B550/X570) или процессор Intel.",
+    "AM5":"Это плата для Intel с сокетом LGA1700. Процессор AMD Ryzen 7000 использует AM5 — нужна плата AM5 или процессор Intel."},
+};
+const ПДС_ОЗУ={
+  "DDR4":{"DDR5":"Ваша плата поддерживает DDR4, а выбрана память DDR5. Это разные физические разъёмы — несовместимы. Нужна память DDR4 или плата с поддержкой DDR5."},
+  "DDR5":{"DDR4":"Ваша плата поддерживает DDR5, а выбрана память DDR4. Это разные физические разъёмы — несовместимы. Нужна память DDR5 или плата с поддержкой DDR4."},
+};
+
+let текПолз=null;
+function пп(){return JSON.parse(localStorage.getItem('сб_пк')||'{}')}
+function сп(д){localStorage.setItem('сб_пк',JSON.stringify(д))}
+
+function пвкл(р){
+  const вх=р==='вх';
+  г('вкл-вх').classList.toggle('акт',вх);г('вкл-рг').classList.toggle('акт',!вх);
+  г('бл-им').style.display=вх?'none':'flex';
+  г('кн-вх').textContent=вх?'Войти':'Создать аккаунт';
+  г('ош-вх').style.display='none';
+}
+
+function войти(){
+  const вкл=г('вкл-вх').classList.contains('акт')?'вх':'рг';
+  const лог=г('вв-л').value.trim(),пар=г('вв-п').value,им=г('вв-им').value.trim();
+  const ош=г('ош-вх');
+  if(!лог||!пар){ош.textContent='Заполните все поля';ош.style.display='block';return}
+  if(пар.length<8){ош.textContent='Пароль — минимум 8 символов (учебная локальная версия)';ош.style.display='block';return}
+  const д=пп();
+  if(вкл==='рг'){
+    if(д[лог]){ош.textContent='Пользователь уже существует';ош.style.display='block';return}
+    д[лог]={пароль:пар,имя:им||лог,сборки:[]};сп(д);вкак(лог,д[лог]);
+  } else {
+    if(!д[лог]){д[лог]={пароль:пар,имя:лог,сборки:[]};сп(д)}
+    if(д[лог].пароль!==пар){ош.textContent='Неверный пароль';ош.style.display='block';return}
+    вкак(лог,д[лог]);
+  }
+}
+
+function вкак(лог,д){
+  текПолз=лог;sessionStorage.setItem('сб_пк_с',лог);
+  г('экран-входа').style.display='none';г('прил').style.display='block';
+  const ин=(д.имя||лог).slice(0,2).toUpperCase();
+  г('ав-ш').textContent=ин;г('им-ш').textContent=д.имя||лог;
+  пФорму();отрсб();обнст();обндаш();пМЗад();
+}
+
+function выйти(){
+  текПолз=null;sessionStorage.removeItem('сб_пк_с');
+  г('прил').style.display='none';г('экран-входа').style.display='flex';сброс();
+}
+
+(function(){
+  const с=sessionStorage.getItem('сб_пк_с');
+  if(с){const д=пп();if(д[с]){вкак(с,д[с]);return}}
+  г('экран-входа').style.display='flex';
+})();
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&г('экран-входа').style.display!=='none')войти();
+  if(e.key==='Escape')змод();
+});
+
+function пстр(ид,эл){
+  document.querySelectorAll('.стр').forEach(с=>с.classList.remove('акт'));
+  document.querySelectorAll('.нав-эл').forEach(э=>э.classList.remove('акт'));
+  г('стр-'+ид).classList.add('акт');эл.classList.add('акт');
+  if(ид==='дашб')обндаш();
+  if(ид==='сравн')обнсравн();
+  if(ид==='анал')обнанал();
+}
+
+// ФОРМА КОМПОНЕНТОВ
+function пФорму(){
+  const сп=г('сп-комп');if(!сп)return;
+  сп.innerHTML=КОНФ_Ф.map(к=>`
+    <div class="эл-комп" id="эл-${к.к}">
+      <div class="ик-комп ${к.цв}">${к.ик}</div>
+      <div class="инфо-комп">
+        <div class="мет-комп">${к.мет}</div>
+        <select class="сп-выб" id="${к.к}" onchange="обн()">
+          <option value="">— не выбран —</option>
+          ${Object.entries(БД[к.к]).map(([к2,в])=>`<option value="${к2}">${в.н} ${в.цена?'— '+в.цена.toLocaleString('ru-RU')+' ₽':''}</option>`).join('')}
+        </select>
+        <div class="подск-ком" id="пдск-${к.к}"></div>
+        <div class="цена-комп" id="цена-${к.к}"></div>
+      </div>
+    </div>`).join('');
+}
+
+function взт(т,и){return БД[т]?.[и]||null}
+function зн(и){return г(и)?.value||''}
+function г(и){return document.getElementById(и)}
+function пол(и,п,ц){const э=г(и);if(э){э.style.width=Math.max(0,Math.min(100,п))+'%';э.style.background=ц}}
+function впол(и,т){const э=г(и);if(э)э.innerHTML=т}
+function озуОк(п,т){if(п==='DDR4/5')return true;return п===т}
+
+function пдск(ид,текст){
+  const э=г('пдск-'+ид);if(!э)return;
+  if(текст){э.textContent='💡 '+текст;э.style.display='block'}else{э.style.display='none'}
+}
+
+function обн(){
+  const проц=взт('процессор',зн('процессор'));
+  const плата=взт('плата',зн('плата'));
+  const пам=взт('память',зн('память'));
+  const видео=взт('видеокарта',зн('видеокарта'));
+  const охл=взт('охлаждение',зн('охлаждение'));
+  const бпВт=parseInt(зн('питание'))||0;
+  const бпОб=взт('питание',зн('питание'));
+  const корп=взт('корпус',зн('корпус'));
+
+  КОНФ_Ф.forEach(к=>{
+    г('эл-'+к.к)?.classList.toggle('выбр',!!зн(к.к));
+    г('эл-'+к.к)?.classList.remove('конфл');
+    пдск(к.к,'');
+    const вд=взт(к.к,зн(к.к));
+    const цэ=г('цена-'+к.к);
+    if(цэ)цэ.textContent=вд&&вд.цена?'💰 '+вд.цена.toLocaleString('ru-RU')+' ₽':'';
+  });
+
+  // Подсказки несовместимости
+  if(проц&&плата&&проц.сокет!==плата.сокет){
+    const т=ПДС_СОКЕТ[проц.сокет]?.[плата.сокет]||'Сокеты несовместимы. Замените процессор или материнскую плату.';
+    пдск('процессор',т);пдск('плата',т);
+    г('эл-процессор')?.classList.add('конфл');г('эл-плата')?.classList.add('конфл');
+  }
+  if(проц&&пам&&!озуОк(проц.озу,пам.тип)){
+    const т=ПДС_ОЗУ[проц.озу]?.[пам.тип]||'Несовместимый тип памяти с процессором.';
+    пдск('память',т);г('эл-память')?.classList.add('конфл');
+  }
+  if(плата&&пам&&!озуОк(плата.озу,пам.тип)){
+    const т=ПДС_ОЗУ[плата.озу]?.[пам.тип]||'Несовместимый тип памяти с материнской платой.';
+    пдск('память',т);г('эл-память')?.classList.add('конфл');
+  }
+  if(проц&&охл&&охл.макс<проц.тдп){
+    пдск('охлаждение',`Кулер рассчитан на ${охл.макс} Ватт, но процессор выделяет ${проц.тдп} Ватт. Возникает риск недостаточного охлаждения; точную температуру без испытаний определить нельзя. Выберите кулер с запасом минимум 20% сверх TDP.`);
+    г('эл-охлаждение')?.classList.add('конфл');
+  }
+  if(плата&&корп&&!корп.фф.includes(плата.форм)){
+    пдск('корпус',`Материнская плата формата ${плата.форм} не помещается в этот корпус. Поддерживаемые форм-факторы корпуса: ${корп.фф.join(', ')}.`);
+    г('эл-корпус')?.classList.add('конфл');
+  }
+
+  const тс=40;
+  const тп=проц?проц.тдп:0,тв=видео?видео.тдп:0,тпам=пам?пам.тдп:0;
+  const ит=тп+тв+тпам+тс;
+
+  if(тп||тв){
+    г('м-мощ').textContent=ит;
+    пол('п-мощ',Math.min(100,Math.round(ит/12)),ит>700?'#b91c1c':ит>450?'#92400e':'#4361ee');
+  } else {г('м-мощ').textContent='—';пол('п-мощ',0,'#4361ee')}
+
+  if(охл){
+    г('м-охл').textContent=охл.макс;
+    const нагр=проц?Math.min(100,Math.round((проц.тдп/охл.макс)*100)):0;
+    г('м-нагр').textContent=нагр||'—';
+    пол('п-охл',Math.min(100,охл.макс/3),'#15803d');
+    пол('п-нагр',нагр,нагр>90?'#b91c1c':нагр>70?'#92400e':'#15803d');
+  } else {г('м-охл').textContent='—';г('м-нагр').textContent='—';пол('п-охл',0,'#15803d');пол('п-нагр',0,'#15803d')}
+
+  if(бпВт){
+    г('мет-бп').textContent=бпВт+' Ватт';
+    if(ит>0){
+      const з=Math.round(((бпВт-ит)/бпВт)*100);
+      г('м-бп').textContent=Math.max(0,з)+'%';
+      пол('п-бп',Math.max(0,Math.min(100,з)),з<10?'#b91c1c':з<20?'#92400e':'#15803d');
+      г('сег-пр').style.width=Math.round((тп/бпВт)*100)+'%';
+      г('сег-вд').style.width=Math.round((тв/бпВт)*100)+'%';
+      г('сег-сс').style.width=Math.round(((тпам+тс)/бпВт)*100)+'%';
+      if(бпВт<ит)пдск('питание',`Блока питания на ${бпВт} Ватт недостаточно! Система потребляет ${ит} Ватт. Нужен минимум ${ит+Math.ceil(ит*0.2)} Ватт с запасом 20% для стабильной работы.`);
+      else if(з<15)пдск('питание',`Запас блока питания всего ${з}% (рекомендуется ≥20%). При максимальной нагрузке и нагреве КПД снизится — возможна нестабильная работа.`);
+    }
+  } else {г('м-бп').textContent='—';г('мет-бп').textContent='— Ватт';['сег-пр','сег-вд','сег-сс'].forEach(и=>г(и).style.width='0%');пол('п-бп',0,'#15803d')}
+
+  // СТОИМОСТЬ
+  const компы={процессор:проц,плата,память:пам,видеокарта:видео,охлаждение:охл,питание:бпОб,корпус:корп};
+  let итогЦена=0;
+  const детали=[];
+  КОНФ_Ф.forEach(к=>{
+    const в=компы[к.к];if(в&&в.цена){итогЦена+=в.цена;детали.push({н:к.мет.split('(')[0].trim(),ц:в.цена})}
+  });
+  г('итог-цена').textContent=итогЦена>0?итогЦена.toLocaleString('ru-RU')+' ₽':'0 ₽';
+  if(итогЦена>0){
+    г('итог-дт').innerHTML=детали.map(д=>`<div class="итог-строка"><span>${д.н}</span><span>${д.ц.toLocaleString('ru-RU')} ₽</span></div>`).join('');
+    const макс=КОНФ_Ф.reduce((с,к)=>{const вс=Object.values(БД[к.к]);const мц=Math.max(...вс.map(в=>в.цена||0));return с+мц},0);
+    г('итог-прг').style.width=Math.min(100,Math.round((итогЦена/макс)*100))+'%';
+  }
+
+  // СОВМЕСТИМОСТЬ
+  const пров=[];
+  if(проц&&плата) пров.push(проц.сокет===плата.сокет
+    ?{ок:true,т:`Сокет совместим: оба компонента — ${проц.сокет}`}
+    :{ок:false,т:`Сокет НЕ совместим: процессор ${проц.сокет} / плата ${плата.сокет}`});
+  if(проц&&пам){const о=озуОк(проц.озу,пам.тип);пров.push(о
+    ?{ок:true,т:`Оперативная память совместима с процессором (${пам.тип})`}
+    :{ок:false,т:`Конфликт памяти: процессор поддерживает ${проц.озу}, выбрана ${пам.тип}`})}
+  if(плата&&пам){const о=озуОк(плата.озу,пам.тип);пров.push(о
+    ?{ок:true,т:`Память совместима с платой (${пам.тип})`}
+    :{ок:false,т:`Конфликт памяти с платой: плата ${плата.озу}, выбрана ${пам.тип}`})}
+  if(проц&&охл){const о=охл.макс>=проц.тдп;пров.push(о
+    ?{ок:true,т:`Охлаждение справляется: ${охл.макс} Ватт ≥ ${проц.тдп} Ватт TDP`}
+    :{ок:false,т:`Охлаждение недостаточно: ${охл.макс} Вт < ${проц.тдп} Вт — требуется уточнить реальную тепловую способность охлаждения`})}
+  if(плата&&корп){const о=корп.фф.includes(плата.форм);пров.push(о
+    ?{ок:true,т:`Плата ${плата.форм} подходит для корпуса`}
+    :{ок:false,т:`Плата ${плата.форм} не влезет — корпус поддерживает: ${корп.фф.join(', ')}`})}
+  if(бпВт&&ит>0){const з=бпВт-ит;
+    if(з<0)пров.push({ок:false,пр:false,т:`Мощности блока питания не хватает! Нужно минимум ${ит+Math.ceil(ит*0.2)} Ватт`});
+    else if(з<бпВт*0.15)пров.push({ок:false,пр:true,т:`Малый запас БП (${Math.round((з/бпВт)*100)}%). Рекомендуется ≥ 20%`});
+    else пров.push({ок:true,т:`Запас блока питания в норме: +${з} Ватт (${Math.round((з/бпВт)*100)}%)`})}
+  if(проц&&видео){
+    const д=Math.abs(проц.б-(видео.б*0.85));
+    if(д>25&&проц.б<видео.б*0.85)пров.push({ок:false,пр:true,т:`Возможное «бутылочное горлышко»: видеокарта значительно мощнее процессора — производительность в играх будет ограничена CPU`});
+    else if(д>30&&проц.б>видео.б*1.2)пров.push({ок:false,пр:true,т:`Дисбаланс: мощный процессор с относительно слабой видеокартой — потенциал CPU не раскроется`});
+  }
+
+  const спс=г('сп-сов');
+  if(!пров.length){впол('сп-сов','<div class="стр-сов инф"><span class="ик-стр">ℹ️</span>Выберите компоненты для проверки совместимости</div>')}
+  else{впол('сп-сов',пров.map(п=>{const к=п.ок?'ок':(п.пр?'пр':'ош'),ик=п.ок?'✅':(п.пр?'⚠️':'❌');
+    return`<div class="стр-сов ${к}"><span class="ик-стр">${ик}</span>${п.т}</div>`}).join(''))}
+
+  const всё=проц&&плата&&пам&&видео&&охл&&бпВт&&корп;
+  if(всё){
+    const ош=пров.filter(п=>!п.ок&&!п.пр).length,пр=пров.filter(п=>!п.ок&&п.пр).length;
+    let оц,кл,зг,тт;
+    if(ош>0){оц='Ф';кл='оц-Ф';зг='Неработоспособная сборка';тт='Критические ошибки: компоненты физически несовместимы.'}
+    else if(пр>1){оц='C';кл='оц-В';зг='Слабая сборка';тт='Работает, но есть риски перегрева или нехватки питания.'}
+    else if(пр===1){оц='B';кл='оц-Б';зг='Хорошая сборка';тт='Компоненты совместимы. Есть незначительные ограничения.'}
+    else{const з=Math.round(((бпВт-ит)/бпВт)*100),оо=охл.макс>=проц.тдп*1.1;
+      if(з>=25&&оо){оц='A';кл='оц-А';зг='Отличная сборка!';тт='Все совместимы, хороший запас питания и охлаждения!'}
+      else{оц='B';кл='оц-Б';зг='Хорошая сборка';тт='Совместимость в порядке. Небольшой запас ресурсов.'}}
+    const кр=г('кр-оц');кр.textContent=оц;кр.className='кр-оц '+кл;
+    г('заг-оц').textContent=зг;г('тк-оц').textContent=тт;
+  } else {
+    г('кр-оц').textContent='—';г('кр-оц').className='кр-оц оц-н';
+    г('заг-оц').textContent='Оценка сборки';г('тк-оц').textContent='Выберите все компоненты для полного анализа.';
+  }
+  обнст();обнрад();проверитьПокупку();
+}
+
+function обнст(){
+  const пр=взт('процессор',зн('процессор')),вд=взт('видеокарта',зн('видеокарта')),пм=взт('память',зн('память'));
+  const ит=(пр?пр.тдп:0)+(вд?вд.тдп:0)+(пм?пм.тдп:0)+40;
+  г('ст-вт').textContent=(пр||вд)?ит:'—';
+  г('ст-оц').textContent=г('кр-оц')?.textContent||'—';
+  if(текПолз){const д=пп();г('ст-сб').textContent=(д[текПолз]?.сборки||[]).length}
+}
+
+function сброс(){
+  КОНФ_Ф.forEach(к=>{const э=г(к.к);if(э)э.value=''});
+  обн();увед('Сборка сброшена');
+}
+
+// РАДАР
+function обнрад(){
+  const пр=взт('процессор',зн('процессор'));
+  const вд=взт('видеокарта',зн('видеокарта'));
+  const пм=взт('память',зн('память'));
+  const охл=взт('охлаждение',зн('охлаждение'));
+  const бп=parseInt(зн('питание'))||0;
+
+  const пар=[
+    {н:'Игры',з:вд?Math.round(вд.б*0.6+(пр?пр.б*0.4:0)):0,ц:'#4361ee'},
+    {н:'Монтаж видео',з:пр?Math.round(пр.б*0.7+(пм?Math.min(100,пм.тип==='DDR5'?95:70)*0.3:0)):0,ц:'#7c3aed'},
+    {н:'Программир.',з:пр?Math.round(пр.б*0.5+(пм?Math.min(100,пм.тип==='DDR5'?85:65)*0.5:0)):0,ц:'#15803d'},
+    {н:'Холодность',з:охл?Math.min(100,Math.round(охл.макс/4.5)):0,ц:'#0891b2'},
+    {н:'Запас питания',з:бп&&вд&&пр?Math.min(100,Math.max(0,Math.round(((бп-(пр.тдп+вд.тдп+40))/бп)*200))):0,ц:'#d97706'},
+    {н:'Объём ОЗУ',з:пм?Math.min(100,Math.round(пм.тдп*5)):0,ц:'#db2777'},
+  ];
+
+  const пд=г('рад-пд');
+  if(пд)пд.innerHTML=пар.map(п=>`<div class="рад-м">${п.н}<div class="рад-пол"><div class="рад-з" style="width:${п.з}%;background:${п.ц}"></div></div></div>`).join('');
+
+  const хол=г('рад-хол');if(!хол)return;
+  const ctx=хол.getContext('2d');
+  const ш=хол.width,в=хол.height;
+  const цх=ш/2,цв=в/2,р=Math.min(ш,в)/2-28;
+  ctx.clearRect(0,0,ш,в);
+  const н=пар.length;
+  for(let к=1;к<=5;к++){ctx.beginPath();ctx.strokeStyle='rgba(67,97,238,0.1)';ctx.lineWidth=1;
+    for(let и=0;и<н;и++){const у=(и/н)*Math.PI*2-Math.PI/2,рд=(к/5)*р,х=цх+рд*Math.cos(у),й=цв+рд*Math.sin(у);и===0?ctx.moveTo(х,й):ctx.lineTo(х,й)}
+    ctx.closePath();ctx.stroke()}
+  for(let и=0;и<н;и++){const у=(и/н)*Math.PI*2-Math.PI/2;ctx.beginPath();ctx.strokeStyle='rgba(67,97,238,0.12)';ctx.moveTo(цх,цв);ctx.lineTo(цх+р*Math.cos(у),цв+р*Math.sin(у));ctx.stroke();
+    ctx.fillStyle='#4a5270';ctx.font='bold 10px Nunito,sans-serif';ctx.textAlign='center';
+    const лх=цх+(р+16)*Math.cos(у),лй=цв+(р+16)*Math.sin(у);ctx.fillText(пар[и].н,лх,лй+4)}
+  ctx.beginPath();ctx.fillStyle='rgba(67,97,238,0.15)';ctx.strokeStyle='#4361ee';ctx.lineWidth=2;
+  пар.forEach((п,и)=>{const у=(и/н)*Math.PI*2-Math.PI/2,рд=(п.з/100)*р,х=цх+рд*Math.cos(у),й=цв+рд*Math.sin(у);и===0?ctx.moveTo(х,й):ctx.lineTo(х,й)});
+  ctx.closePath();ctx.fill();ctx.stroke();
+  пар.forEach((п,и)=>{const у=(и/н)*Math.PI*2-Math.PI/2,рд=(п.з/100)*р;ctx.beginPath();ctx.fillStyle=п.ц;ctx.arc(цх+рд*Math.cos(у),цв+рд*Math.sin(у),4,0,Math.PI*2);ctx.fill()});
+}
+
+// ДАШБОРД
+function обндаш(){
+  if(!текПолз)return;
+  const д=пп();const сб=д[текПолз]?.сборки||[];
+  г('д-кол').textContent=сб.length;
+  if(сб.length){
+    const цены=сб.map(с=>parseInt((с.цена||'').replace(/\D/g,''))||0).filter(ц=>ц>0);
+    if(цены.length){г('д-мин-ц').textContent=Math.min(...цены).toLocaleString('ru-RU')+' ₽';г('д-мин-н').textContent='💰 дешевейшая';}
+    const вт=сб.map(с=>parseInt(с.ватты)||0).filter(в=>в>0);
+    if(вт.length){г('д-мин-вт').textContent=Math.min(...вт);г('д-эфф').textContent='🌿 наэкономичнейшая';}
+    const пор=['A','B','C','Ф','—'];const лОц=сб.map(с=>с.оц).sort((а,б)=>пор.indexOf(а)-пор.indexOf(б))[0];
+    г('д-рейт').textContent=лОц;
+    const лн=сб.find(с=>с.оц===лОц);if(лн)г('д-л-н').textContent=лн.назв;
+    г('д-л-оц').textContent='🏆 лучший: '+лОц;
+  } else {['д-мин-ц','д-мин-вт','д-рейт'].forEach(и=>г(и).textContent='—');г('д-л-н').textContent='нет сборок';г('д-эфф').textContent='—';г('д-л-оц').textContent='—'}
+  const цвО={'A':'#15803d','B':'#1e40af','C':'#92400e','Ф':'#b91c1c','—':'#8a93b5'};
+  const фО={'A':'#f0fdf4','B':'#eff6ff','C':'#fffbeb','Ф':'#fef2f2','—':'#f0f4ff'};
+  const ис=г('ист-сп');
+  if(!сб.length){впол('ист-сп','<div class="пуст">Нет сохранённых сборок</div>');обнрад();return}
+  впол('ист-сп',сб.map(с=>`<div class="ист-эл" onclick="зсб(${с.ид})">
+    <div class="ист-оц" style="background:${фО[с.оц]||'#f0f4ff'};color:${цвО[с.оц]||'#8a93b5'};border:2px solid ${цвО[с.оц]||'#cdd5ed'}">${с.оц}</div>
+    <div><div class="ист-н">${с.назв}</div><div class="ист-м">${с.цена||'—'} · ${с.ватты||'—'} Ватт · ${с.дата}</div></div>
+  </div>`).join(''));
+  обнрад();
+}
+
+// УМНЫЙ АНАЛИЗ (уникальная функция)
+function обнанал(){
+  const пр=взт('процессор',зн('процессор'));
+  const вд=взт('видеокарта',зн('видеокарта'));
+  const пм=взт('память',зн('память'));
+  const охл=взт('охлаждение',зн('охлаждение'));
+  const бп=parseInt(зн('питание'))||0;
+  const корп=взт('корпус',зн('корпус'));
+  const пл=взт('плата',зн('плата'));
+  const сет=г('ум-сетка');
+  if(!пр&&!вд){впол('ум-сетка','<div class="пуст" style="grid-column:1/-1">Соберите конфигурацию в разделе «Конфигуратор» — здесь появится детальный анализ</div>');return}
+  const ит=(пр?пр.тдп:0)+(вд?вд.тдп:0)+(пм?пм.тдп:0)+40;
+  const запасБп=бп?Math.round(((бп-ит)/бп)*100):null;
+  const нагрКул=пр&&охл?Math.round((пр.тдп/охл.макс)*100):null;
+  const дисб=пр&&вд?Math.abs(пр.б-(вд.б*0.85)):null;
+  const карты=[];
+  // Тепловой риск
+  if(нагрКул!==null){
+    if(нагрКул>95)карты.push({кл:'кр',ик:'🔥',н:'Критический перегрев',т:`Кулер загружен на ${нагрКул}% — процессор будет троттлить при любой нагрузке. Немедленно замените охлаждение.`});
+    else if(нагрКул>80)карты.push({кл:'жёл',ик:'⚠️',н:'Риск перегрева',т:`Кулер загружен на ${нагрКул}%. При длительной нагрузке возможен перегрев. Рекомендуется кулер мощнее.`});
+    else карты.push({кл:'зел',ик:'❄️',н:'Охлаждение в норме',т:`Кулер загружен на ${нагрКул}%. Запас достаточный для стабильной работы даже при разгоне.`});
+  }
+  // Питание
+  if(запасБп!==null){
+    if(запасБп<0)карты.push({кл:'кр',ик:'⚡',н:'Блок питания перегружен',т:`Дефицит ${Math.abs(запасБп)}%. Система нестабильна — добавьте минимум ${Math.ceil(ит*0.25)+ит} Ватт блок питания.`});
+    else if(запасБп<15)карты.push({кл:'жёл',ик:'🔋',н:'Малый запас питания',т:`Запас ${запасБп}% — при нагреве и износе КПД снижается. Рекомендуется ${запасБп+10}%+ запаса.`});
+    else карты.push({кл:'зел',ик:'✅',н:'Питание оптимально',т:`Запас ${запасБп}% — отличный показатель. Блок питания работает в оптимальном диапазоне нагрузки 50-80%.`});
+  }
+  // Возможное ограничение производительности
+  if(дисб!==null){
+    if(дисб>30&&пр.б<вд.б*0.85)карты.push({кл:'жёл',ик:'⚙️',н:'Возможное ограничение производительности',т:`Процессор (балл ${пр.б}) не успевает за видеокартой (балл ${вд.б}). В играх при высоком FPS CPU будет ограничивать видео на 20-30%.`});
+    else if(дисб>25&&пр.б>вд.б*1.2)карты.push({кл:'жёл',ик:'🎮',н:'Дисбаланс в пользу CPU',т:`Мощный процессор с относительно слабой видеокартой. Потенциал CPU не раскроется в играх — рассмотрите апгрейд GPU.`});
+    else карты.push({кл:'зел',ик:'⚖️',н:'Сборка сбалансирована',т:`Мощности процессора и видеокарты хорошо соотносятся — в играх и приложениях не будет явного ограничителя.`});
+  }
+  // Стоимость/ватт
+  const компы={процессор:пр,плата:пл,память:пм,видеокарта:вд,охлаждение:охл,питание:взт('питание',зн('питание')),корпус:корп};
+  let итЦ=0;КОНФ_Ф.forEach(к=>{const в=компы[к.к];if(в&&в.цена)итЦ+=в.цена});
+  if(итЦ>0&&ит>40){
+    const свп=Math.round(итЦ/((пр?.б||1)+(вд?.б||1)));
+    if(свп<200)карты.push({кл:'зел',ик:'💰',н:'Отличное соотношение цена/качество',т:`${(итЦ/1000).toFixed(0)}K рублей за сборку с суммой баллов ${(пр?.б||0)+(вд?.б||0)}. Очень выгодная конфигурация.`});
+    else if(свп<400)карты.push({кл:'синий',ик:'💵',н:'Хорошее соотношение цена/качество',т:`Стоимость оправдана уровнем производительности. Сборка соответствует своей цене.`});
+    else карты.push({кл:'жёл',ик:'💸',н:'Высокая стоимость',т:`Возможно, удастся собрать схожую производительность дешевле. Рассмотрите альтернативы в Мастере подбора.`});
+  }
+
+  впол('ум-сетка',карты.map(к=>`<div class="ум-карта ${к.кл}"><div class="ум-н">${к.ик} ${к.н}</div><div class="ум-т">${к.т}</div></div>`).join(''));
+
+  // Рекомендации по апгрейду
+  const апгр=г('ум-апгр');const апгрБл=г('ум-апгр-блок');
+  if(апгр&&апгрБл){
+    апгрБл.style.display='block';
+    const рек=[];
+    if(пр&&вд&&пр.б<вд.б*0.8){
+      const лПроц=Object.entries(БД.процессор).filter(([к,в])=>в.сокет===пр.сокет&&в.б>пр.б).sort((а,б)=>б[1].б-а[1].б)[0];
+      if(лПроц)рек.push(`<div class="стр-сов пр"><span class="ик-стр">🔼</span><b>Улучшение процессора:</b> замените ${пр.н.split('(')[0].trim()} на ${лПроц[1].н.split('(')[0].trim()} (+${лПроц[1].б-пр.б} баллов, ${(лПроц[1].цена-пр.цена).toLocaleString('ru-RU')} ₽ разницы)</div>`);
+    }
+    if(пр&&вд&&вд.б<пр.б*0.8){
+      const лВд=Object.entries(БД.видеокарта).filter(([к,в])=>в.б>вд.б&&в.цена<вд.цена*1.5).sort((а,б)=>б[1].б-а[1].б)[0];
+      if(лВд)рек.push(`<div class="стр-сов пр"><span class="ик-стр">🎮</span><b>Улучшение видеокарты:</b> замените ${вд.н.split('(')[0].trim()} на ${лВд[1].н.split('(')[0].trim()} (+${лВд[1].б-вд.б} баллов, ${(лВд[1].цена-вд.цена).toLocaleString('ru-RU')} ₽)</div>`);
+    }
+    if(пм&&пм.тип==='DDR4'&&пл&&пл.озу!=='DDR4'){
+      рек.push(`<div class="стр-сов пр"><span class="ик-стр">💾</span><b>Переход на DDR5:</b> ваша плата поддерживает DDR5 — это даст прирост производительности 8-15% в ресурсоёмких задачах</div>`);
+    }
+    if(!рек.length)рек.push('<div class="стр-сов ок"><span class="ик-стр">✅</span>Конфигурация сбалансирована — очевидных слабых мест для апгрейда не обнаружено</div>');
+    впол('ум-апгр','<div style="display:flex;flex-direction:column;gap:7px">'+рек.join('')+'</div>');
+  }
+}
+
+// СРАВНЕНИЕ
+function обнсравн(){
+  if(!текПолз)return;
+  const д=пп();const сб=д[текПолз]?.сборки||[];
+  if(!сб.length){впол('табл-сравн','<div class="пуст">Нет сборок — создайте в Конфигураторе</div>');return}
+  const цвО={'A':'б-А','B':'б-Б','C':'б-В','Ф':'б-Ф','—':'б-н'};
+  const стр=сб.map(с=>{
+    const к=с.конф||{};
+    const пр=взт('процессор',к.процессор),вд=взт('видеокарта',к.видеокарта);
+    const пм=взт('память',к.память),охл=взт('охлаждение',к.охлаждение);
+    const бп=parseInt(к.питание)||0,пл=взт('плата',к.плата),крп=взт('корпус',к.корпус);
+    const ит=(пр?пр.тдп:0)+(вд?вд.тдп:0)+(пм?пм.тдп:0)+40;
+    const з=бп&&ит?Math.round(((бп-ит)/бп)*100):null;
+    const сокОк=пр&&пл?пр.сокет===пл.сокет:null;
+    const озуОкР=пр&&пм?озуОк(пр.озу,пм.тип):null;
+    const охлОк=пр&&охл?охл.макс>=пр.тдп:null;
+    return`<tr>
+      <td><b>${с.назв}</b><br><small style="color:var(--текст3)">${с.дата}</small></td>
+      <td><span class="бейдж ${цвО[с.оц]||'б-н'}">${с.оц}</span></td>
+      <td>${с.цена||'—'}</td>
+      <td>${ит>40?ит+' Вт':'—'}</td>
+      <td>${пр?пр.н.split('(')[0].split(',')[0].trim().slice(0,30):'—'}</td>
+      <td>${вд?вд.н.split('(')[0].split(',')[0].trim().slice(0,30):'—'}</td>
+      <td>${пм?пм.тип+' '+(пм.н.split(' ')[0]+' '+пм.н.split(' ')[1]):'—'}</td>
+      <td>${з!==null?зСт(з):'—'}</td>
+      <td>${сокОк===null?'—':сокОк?'<span class="з-ок">✓</span>':'<span class="з-нет">✗</span>'}</td>
+      <td>${охлОк===null?'—':охлОк?'<span class="з-ок">✓</span>':'<span class="з-нет">✗</span>'}</td>
+    </tr>`;
+  }).join('');
+  впол('табл-сравн',`<div class="сравн-под">💡 Нажмите на строку — сборка загрузится в Конфигуратор</div><div style="overflow-x:auto"><table class="сравн-таб">
+    <thead><tr><th>Сборка</th><th>Оценка</th><th>Стоимость</th><th>Потребление</th><th>Процессор</th><th>Видеокарта</th><th>Память</th><th>Запас БП</th><th>Сокет</th><th>Охлаждение</th></tr></thead>
+    <tbody>${стр}</tbody></table></div>`);
+  г('табл-сравн').querySelectorAll('tr[onclick]');
+  // add click
+  г('табл-сравн').querySelectorAll('tbody tr').forEach((тр,и)=>{
+    тр.style.cursor='pointer';тр.addEventListener('click',()=>зсб(сб[и].ид));
+  });
+}
+function зСт(з){const ц=з<10?'var(--кр)':з<20?'var(--жёл)':'var(--зел)';return`<span style="color:${ц};font-weight:700">${з}%</span>`}
+
+// МАСТЕР ПОДБОРА
+const ЗАДАЧИ=[
+  {ид:'игры',н:'Игры',оп:'Киберспорт, ААА-тайтлы, VR',эм:'🎮'},
+  {ид:'монтаж',н:'Видеомонтаж',оп:'4К / 8К, After Effects, DaVinci',эм:'🎬'},
+  {ид:'стриминг',н:'Стриминг',оп:'Трансляция игр на YouTube / Twitch',эм:'📡'},
+  {ид:'разработка',н:'Разработка',оп:'Программирование, компиляция, Docker',эм:'💻'},
+  {ид:'нейросети',н:'Нейросети',оп:'Stable Diffusion, LLM, обучение',эм:'🤖'},
+  {ид:'офис',н:'Офис / учёба',оп:'Документы, браузер, видеозвонки',эм:'📋'},
+  {ид:'cad',н:'Проектирование',оп:'AutoCAD, SolidWorks, Blender 3D',эм:'📐'},
+  {ид:'звук',н:'Аудиопроизводство',оп:'DAW, VST-плагины, мастеринг',эм:'🎵'},
+];
+let выбЗад=new Set();
+
+function пМЗад(){
+  const к=г('маст-зад');if(!к)return;
+  к.innerHTML=ЗАДАЧИ.map(з=>`<div class="зад-карта" id="зад-${з.ид}" onclick="взад('${з.ид}')">
+    <span class="зад-бдж">✓ выбрано</span>
+    <span class="зад-эм">${з.эм}</span><div class="зад-н">${з.н}</div><div class="зад-оп">${з.оп}</div>
+  </div>`).join('');
+}
+function взад(ид){
+  if(выбЗад.has(ид))выбЗад.delete(ид);else выбЗад.add(ид);
+  г('зад-'+ид)?.classList.toggle('выбр',выбЗад.has(ид));
+}
+function обнБюдж(){
+  const б=parseInt(г('сл-бюдж').value);
+  г('зн-бюдж').textContent=б.toLocaleString('ru-RU')+' ₽';
+}
+
+function запМаст(){
+  if(!выбЗад.size){увед('Выберите хотя бы одну задачу','пр');return}
+  const бюдж=parseInt(г('сл-бюдж').value);
+  const зад=[...выбЗад];
+  const вес={игры:{видеокарта:.5,процессор:.25,память:.1,охлаждение:.08,питание:.05,плата:.02},
+    монтаж:{процессор:.45,память:.25,видеокарта:.15,охлаждение:.08,питание:.05,плата:.02},
+    стриминг:{процессор:.35,видеокарта:.35,память:.15,охлаждение:.08,питание:.05,плата:.02},
+    разработка:{процессор:.4,память:.35,видеокарта:.1,охлаждение:.08,питание:.05,плата:.02},
+    нейросети:{видеокарта:.6,память:.2,процессор:.1,охлаждение:.05,питание:.04,плата:.01},
+    офис:{процессор:.3,память:.2,видеокарта:.1,плата:.15,корпус:.15,питание:.05,охлаждение:.05},
+    cad:{процессор:.35,видеокарта:.3,память:.2,охлаждение:.08,питание:.05,плата:.02},
+    звук:{процессор:.4,память:.3,видеокарта:.05,плата:.1,корпус:.1,охлаждение:.03,питание:.02},
+  };
+  const оВ={процессор:0,видеокарта:0,память:0,охлаждение:0,питание:0,плата:0,корпус:0};
+  зад.forEach(з=>{Object.entries(вес[з]||{}).forEach(([к,в])=>оВ[к]=(оВ[к]||0)+в/зад.length)});
+  const сВ=Object.values(оВ).reduce((а,б)=>а+б,0);
+  const бК={};Object.entries(оВ).forEach(([к,в])=>бК[к]=Math.round((в/сВ)*бюдж));
+
+  function лК(тип,бюдж){
+    let л=null,лк=null;
+    Object.entries(БД[тип]).forEach(([к,в])=>{if((в.цена||0)<=бюдж){if(!л||(в.б||0)>(л.б||0)){л=в;лк=к}}});
+    if(!л){const к0=Object.keys(БД[тип])[0];лк=к0;л=БД[тип][к0]}
+    return{к:лк,д:л};
+  }
+
+  const пр=лК('процессор',бК.процессор);
+  const вд=лК('видеокарта',бК.видеокарта);
+  let пм=лК('память',бК.память);
+  let пл=null,плк=null;
+  for(const[к,в] of Object.entries(БД.плата)){
+    if(в.сокет===пр.д.сокет&&(в.цена||0)<=бК.плата){if(!пл||в.цена>пл.цена){пл=в;плк=к}}
+  }
+  if(!пл){const пер=Object.entries(БД.плата).find(([к,в])=>в.сокет===пр.д.сокет);if(пер){плк=пер[0];пл=пер[1]}}
+  if(пл&&пм&&!озуОк(пл.озу,пм.д.тип)){
+    const совпм=Object.entries(БД.память).find(([к,в])=>озуОк(пл.озу,в.тип)&&(в.цена||0)<=бК.память);
+    if(совпм)пм={к:совпм[0],д:совпм[1]};
+  }
+  let охл=лК('охлаждение',бК.охлаждение);
+  if(охл.д.макс<пр.д.тдп){const под=Object.entries(БД.охлаждение).find(([к,в])=>в.макс>=пр.д.тдп);if(под)охл={к:под[0],д:под[1]}}
+  const ит=пр.д.тдп+(вд.д.тдп||0)+(пм.д.тдп||0)+40;
+  const нБП=Math.ceil(ит*1.25/50)*50;
+  let пиК=null,пиД=null;
+  Object.entries(БД.питание).forEach(([к,в])=>{if(в.вт>=нБП&&(!пиД||в.вт<пиД.вт)){пиК=к;пиД=в}});
+  if(!пиД){const пп2=Object.entries(БД.питание);пиК=пп2[пп2.length-1][0];пиД=пп2[пп2.length-1][1]}
+  const крп=лК('корпус',бК.корпус||8000);
+
+  const сов={игры:['Видеокарта — главный компонент для игр. Лучше взять GPU дороже, CPU дешевле','Для 1080p хватает RTX 4060, для 1440p — RTX 4070, для 4K — RTX 4080+','Разница между типами памяти зависит от задач и модели процессора'],
+    монтаж:['Процессор важнее видеокарты для монтажа — берите больше ядер','Необходимый объём памяти зависит от проекта и используемой программы','Быстрый накопитель полезен для работы с большими файлами; влияние зависит от программы'],
+    стриминг:['Два мощных компонента: CPU кодирует стрим, GPU тянет игру','Ryzen 9 или Core i9 с 32+ ГБ ОЗУ — оптимум для стриминга'],
+    нейросети:['Для нейросетей важнее VRAM (память GPU), а не скорость GPU','RTX 4090 с 24 ГБ VRAM — лучший выбор для локальных моделей','ОЗУ должно быть не меньше VRAM видеокарты'],
+    разработка:['Чем больше ядер процессора — тем быстрее компиляция и Docker','64 ГБ ОЗУ позволит комфортно работать с множеством сервисов'],
+    офис:['Для офиса достаточно базового процессора — не нужно переплачивать','Интегрированная графика справится без отдельной видеокарты'],
+    cad:['CAD требует мощного CPU для расчётов — берите больше ядер','Quadro / Radeon Pro оптимизированы для CAD, но стоят дороже'],
+    звук:['Видеокарта практически не используется в DAW — вкладывайтесь в CPU и ОЗУ','Больше ОЗУ = больше VST-плагинов одновременно без глитчей'],
+  };
+  const итСов=[...new Set(зад.flatMap(з=>сов[з]||[]))].slice(0,4);
+
+  let итЦ=пр.д.цена+(пл?пл.цена:0)+пм.д.цена+вд.д.цена+охл.д.цена+(пиД?пиД.цена:0)+(крп.д.цена||0);
+  const зпБП=пиД?Math.round(((пиД.вт-ит)/пиД.вт)*100):0;
+  const фО2={'A':'var(--зел-ф)','B':'#eff6ff','C':'var(--жёл-ф)'};
+  const цО2={'A':'var(--зел)','B':'#1e40af','C':'var(--жёл)'};
+  const финО=зпБП>=20&&охл.д.макс>=пр.д.тдп?'A':зпБП>=10?'B':'C';
+
+  const рз=г('рез-маст');рз.style.display='block';
+  рз.innerHTML=`
+    <div class="рез-шапка">
+      <div class="рез-оц" style="background:${фО2[финО]};color:${цО2[финО]};border:2.5px solid ${цО2[финО]}">${финО}</div>
+      <div><h3 style="font-size:17px;font-weight:900;margin-bottom:4px">Рекомендуемая конфигурация</h3>
+        <p style="font-size:13px;color:var(--текст2)">Задачи: ${зад.map(з=>ЗАДАЧИ.find(т=>т.ид===з)?.н).join(', ')} · Итого: <b>${итЦ.toLocaleString('ru-RU')} ₽</b> · Потребление: ${ит} Ватт</p></div>
+    </div>
+    <div class="рез-компы">
+      ${рстр('Процессор',пр.д.н,пр.д.цена,пр.д.тдп+' Вт')}
+      ${плк?рстр('Материнская плата',пл.н,пл.цена,''):рстр('Материнская плата','⚠️ подберите плату под сокет '+пр.д.сокет,0,'')}
+      ${рстр('Оперативная память',пм.д.н,пм.д.цена,пм.д.тдп+' Вт')}
+      ${рстр('Видеокарта',вд.д.н,вд.д.цена,вд.д.тдп+' Вт')}
+      ${пиК?рстр('Блок питания',пиД.н,пиД.цена,пиД.вт+' Ватт'):рстр('Блок питания','Максимальный',0,'')}
+      ${рстр('Охлаждение',охл.д.н,охл.д.цена,охл.д.макс+' Вт лимит')}
+      ${рстр('Корпус',крп.д.н,крп.д.цена,'')}
+    </div>
+    <div style="margin:12px 0;padding:12px 14px;background:var(--акцент-св);border-radius:var(--р);border:1px solid rgba(67,97,238,.15)">
+      <b style="font-size:14px;color:var(--акцент)">💰 Итоговая стоимость сборки: ${итЦ.toLocaleString('ru-RU')} ₽</b>
+    </div>
+    <div class="советы-блок">
+      <div class="сов-заг">💡 Советы для ваших задач:</div>
+      <div class="сов-сп">${итСов.map(с=>`<div class="сов-п"><span>→</span><span>${с}</span></div>`).join('')}</div>
+    </div>
+    <button class="кн-прим" onclick='прим(${JSON.stringify({процессор:пр.к,плата:плк||"",память:пм.к,видеокарта:вд.к,питание:пиК||"",охлаждение:охл.к,корпус:крп.к})})'>✓ Применить эту конфигурацию в Конфигураторе</button>`;
+}
+
+function рстр(мет,зн,цена,вт){
+  return`<div class="рез-строка"><span class="рез-мет">${мет}</span><span class="рез-зн">${зн}</span>${цена?`<span class="рез-цена">${цена.toLocaleString('ru-RU')} ₽</span>`:''} ${вт?`<span class="рез-вт">${вт}</span>`:''}</div>`;
+}
+
+function прим(к){
+  ['процессор','плата','память','видеокарта','питание','охлаждение','корпус'].forEach(ид=>{const э=г(ид);if(э&&к[ид]!==undefined)э.value=к[ид]});
+  обн();
+  document.querySelectorAll('.нав-эл').forEach((э,и)=>э.classList.toggle('акт',и===0));
+  document.querySelectorAll('.стр').forEach((э,и)=>э.classList.toggle('акт',и===0));
+  увед('✅ Конфигурация применена из Мастера подбора');
+}
+
+// СОХРАНЕНИЕ
+function ткнф(){
+  return{процессор:зн('процессор'),плата:зн('плата'),память:зн('память'),
+    видеокарта:зн('видеокарта'),питание:зн('питание'),охлаждение:зн('охлаждение'),корпус:зн('корпус')};
+}
+function пмод(){
+  const к=ткнф();
+  if(!Object.values(к).some(v=>v)){увед('Выберите хотя бы один компонент','пр');return}
+  г('вв-нс').value='';г('мод-сох').style.display='block';
+  setTimeout(()=>г('вв-нс').focus(),80);
+}
+function змод(){г('мод-сох').style.display='none'}
+г('вв-нс').addEventListener('keydown',e=>{if(e.key==='Enter')схСборку()});
+
+function схСборку(){
+  const назв=г('вв-нс').value.trim();if(!назв){г('вв-нс').focus();return}
+  const д=пп();if(!д[текПолз])return;
+  const компы=ткнф();
+  let итЦ=0;
+  КОНФ_Ф.forEach(к=>{const в=взт(к.к,компы[к.к]);if(в&&в.цена)итЦ+=в.цена});
+  const с={ид:Date.now(),назв,оц:г('кр-оц').textContent,ватты:г('м-мощ').textContent,
+    цена:итЦ>0?итЦ.toLocaleString('ru-RU')+' ₽':'—',
+    дата:new Date().toLocaleDateString('ru-RU'),конф:компы};
+  д[текПолз].сборки=д[текПолз].сборки||[];д[текПолз].сборки.unshift(с);сп(д);
+  змод();отрсб();обнст();обндаш();увед('Сборка «'+назв+'» сохранена');
+}
+
+function зсб(ид){
+  const д=пп();const сб=(д[текПолз]?.сборки||[]).find(с=>с.ид===ид);if(!сб)return;
+  КОНФ_Ф.forEach(к=>{const э=г(к.к);if(э&&сб.конф[к.к]!==undefined)э.value=сб.конф[к.к]});
+  обн();увед('Загружена: «'+сб.назв+'»');
+  document.querySelectorAll('.нав-эл').forEach((э,и)=>э.classList.toggle('акт',и===0));
+  document.querySelectorAll('.стр').forEach((э,и)=>э.classList.toggle('акт',и===0));
+}
+
+function удсб(ид){
+  const д=пп();if(!д[текПолз])return;
+  д[текПолз].сборки=(д[текПолз].сборки||[]).filter(с=>с.ид!==ид);сп(д);
+  отрсб();обнст();обндаш();увед('Сборка удалена');
+}
+
+function отрсб(){
+  const д=пп();const сб=д[текПолз]?.сборки||[];
+  if(!сб.length){впол('сп-сборок','<div class="пуст">Нет сохранённых сборок</div>');return}
+  впол('сп-сборок',сб.map(с=>`<div class="эл-сборки" onclick="зсб(${с.ид})">
+    <div><div class="н-сборки">${с.назв}</div><div class="м-сборки">Оценка: ${с.оц} · ${с.цена||'—'} · ${с.ватты||'—'} Вт · ${с.дата}</div></div>
+    <div class="кн-сб-р" onclick="event.stopPropagation()">
+      <button class="кн-сб" onclick="зсб(${с.ид})">Загрузить</button>
+      <button class="кн-сб уд" onclick="удсб(${с.ид})">&times;</button>
+    </div>
+  </div>`).join(''));
+}
+
+function рспч(){
+  const к=ткнф();
+  if(!Object.values(к).some(v=>v)){увед('Выберите компоненты для печати','пр');return}
+  window.print();
+}
+
+function увед(сообщ,тип){
+  const ст=document.querySelector('.увед');if(ст)ст.remove();
+  const у=document.createElement('div');у.className='увед';у.textContent=сообщ;
+  if(тип==='пр')у.style.background='#92400e';
+  document.body.appendChild(у);
+  setTimeout(()=>{у.style.opacity='0';у.style.transition='opacity .3s';setTimeout(()=>у.remove(),300)},2800);
+}
+
+// ТЕМА
+function пТему(){
+  тёмная=!тёмная;document.body.setAttribute('data-тема',тёмная?'тёмная':'');
+  г('кн-тм').textContent=тёмная?'☀️':'🌙';localStorage.setItem('тема',тёмная?'тёмная':'светлая');
+}
+(function(){const т=localStorage.getItem('тема');if(т==='тёмная'){тёмная=true;document.body.setAttribute('data-тема','тёмная');setTimeout(()=>{if(г('кн-тм'))г('кн-тм').textContent='☀️'},100)}})();
+
+function обнФильтр(){
+  const б=parseInt(г('ф-бюдж').value);
+  г('ф-бюдж-ч').textContent=б>=300000?'Все':б.toLocaleString('ru-RU')+' ₽';
+  const старые=ткнф();пФорму();КОНФ_Ф.forEach(ф=>{const э=г(ф.к);if(э)э.value=старые[ф.к]||''});обн();
+}
+
+// QR КОД
+function генКР(){
+  const к=ткнф();const пар=Object.entries(к).filter(([кл,вл])=>вл).map(([кл,вл])=>кл+'='+encodeURIComponent(вл)).join('&');
+  const ссылка=window.location.origin+window.location.pathname+(пар?'?сборка='+btoa(пар):'');
+  const э=г('кр-контейнер');if(!э)return;э.innerHTML='';
+  if(пар&&typeof QRCode!=='undefined'){
+    try{new QRCode(э,{text:ссылка,width:180,height:180,colorDark:'#1a1f3c',colorLight:'#ffffff'})}
+    catch(e){э.innerHTML='<div style="padding:20px;text-align:center;color:var(--текст3)">QR-код требует подключения к интернету</div>'}
+  } else {э.innerHTML='<div class="пуст">Выберите компоненты для генерации QR</div>'}
+  const сэ=г('кр-ссылка');if(сэ)сэ.textContent=пар?ссылка:'Выберите компоненты';
+}
+function копСсылку(){
+  const т=г('кр-ссылка')?.textContent;
+  if(т&&т.includes('?')){navigator.clipboard?.writeText(т).then(()=>увед('Ссылка скопирована'))}
+  else увед('Сначала выберите компоненты','пр');
+}
+function загрузитьИзURL(дн){
+  try{const п=new URLSearchParams(atob(дн));
+    пФорму();КОНФ_Ф.forEach(ф=>{const э=г(ф.к);if(э)э.value=п.get(ф.к)||''});обн();увед('Сборка загружена из ссылки');}
+  catch(e){}
+}
+
+// PDF ЭКСПОРТ
+function экспПДФ(){
+  const к=ткнф();if(!Object.values(к).some(v=>v)){увед('Выберите компоненты','пр');return}
+  const пр=взт('процессор',к.процессор),вд=взт('видеокарта',к.видеокарта);
+  const пм=взт('память',к.память),охл=взт('охлаждение',к.охлаждение);
+  const пл=взт('плата',к.плата),бп=взт('питание',к.питание),крп=взт('корпус',к.корпус);
+  let итЦ=0;[пр,вд,пм,охл,пл,бп,крп].forEach(в=>{if(в?.цена)итЦ+=в.цена});
+  const оц=г('кр-оц')?.textContent||'—';
+  const цвО={'A':'#15803d','B':'#1e40af','C':'#92400e','Ф':'#b91c1c','—':'#888'};
+  const строки=[['Процессор',пр?.н||'—',пр?.цена?.toLocaleString('ru-RU')+' ₽'||'—',пр?.тдп?пр.тдп+' Вт':'—'],
+    ['Материнская плата',пл?.н||'—',пл?.цена?.toLocaleString('ru-RU')+' ₽'||'—','—'],
+    ['Оперативная память',пм?.н||'—',пм?.цена?.toLocaleString('ru-RU')+' ₽'||'—',пм?.тдп?пм.тдп+' Вт':'—'],
+    ['Видеокарта',вд?.н||'—',вд?.цена?.toLocaleString('ru-RU')+' ₽'||'—',вд?.тдп?вд.тдп+' Вт':'—'],
+    ['Блок питания',бп?.н||'—',бп?.цена?.toLocaleString('ru-RU')+' ₽'||'—',бп?.вт?бп.вт+' Вт':'—'],
+    ['Охлаждение',охл?.н||'—',охл?.цена?.toLocaleString('ru-RU')+' ₽'||'—',охл?.макс?охл.макс+' Вт':'—'],
+    ['Корпус',крп?.н||'—',крп?.цена?.toLocaleString('ru-RU')+' ₽'||'—','—']];
+  const htmlПДФ=`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:Arial,sans-serif;padding:30px;color:#1a1f3c}.шапка{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:3px solid #4361ee}.лого{width:44px;height:44px;background:linear-gradient(135deg,#4361ee,#7c3aed);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px}.назв{font-size:22px;font-weight:900}.назв em{color:#4361ee;font-style:normal}.мета{display:flex;gap:16px;margin-bottom:18px;padding:12px;background:#f0f4ff;border-radius:8px}.мета-эл{text-align:center}.мета-н{font-size:10px;color:#8a93b5;text-transform:uppercase}.мета-з{font-size:18px;font-weight:900}table{width:100%;border-collapse:collapse}th{background:#4361ee;color:white;padding:9px 12px;text-align:left}td{padding:8px 12px;border-bottom:1px solid #e8edf8}tr:nth-child(even)td{background:#f8f9ff}.итог{margin-top:14px;padding:14px;background:linear-gradient(135deg,#1a1f3c,#2d3561);color:white;border-radius:8px;text-align:right}.итог-с{font-size:20px;font-weight:900}@media print{@page{margin:15mm}}</style></head><body>`
+    +'<div class="шапка"><div class="лого">⚡</div><div><div class="назв">Сборщик<em>ПК</em></div><div style="font-size:12px;color:#8a93b5">Конфигурация сборки · '+new Date().toLocaleDateString('ru-RU')+'</div></div></div>'
+    +'<div class="мета"><div class="мета-эл"><div class="мета-н">Оценка</div><div class="мета-з" style="color:'+цвО[оц]+'">'+оц+'</div></div><div class="мета-эл"><div class="мета-н">Стоимость</div><div class="мета-з">'+(итЦ>0?итЦ.toLocaleString('ru-RU')+' ₽':'—')+'</div></div></div>'
+    +'<table><thead><tr><th>Компонент</th><th>Модель</th><th>Цена</th><th>Параметр</th></tr></thead><tbody>'
+    +строки.map(р=>'<tr>'+р.map(я=>'<td>'+я+'</td>').join('')+'</tr>').join('')
+    +'</tbody></table><div class="итог"><div style="font-size:11px;opacity:.7">ИТОГОВАЯ СТОИМОСТЬ</div><div class="итог-с">'+(итЦ>0?итЦ.toLocaleString('ru-RU')+' ₽':'—')+'</div></div>'
+    +'<scr'+'ipt>window.onload=()=>window.print()</'+'script></body></html>';
+  const w=window.open('','_blank');w.document.write(htmlПДФ);w.document.close();
+}
+
+// JSON ЭКСПОРТ / ИМПОРТ
+function экспJSON(){
+  const к=ткнф();if(!Object.values(к).some(v=>v)){увед('Выберите компоненты','пр');return}
+  const а=document.createElement('a');
+  а.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({сборка:к,дата:new Date().toISOString()},null,2));
+  а.download='сборка-пк-'+new Date().toLocaleDateString('ru-RU').replace(/\./g,'-')+'.json';
+  а.click();увед('Конфигурация экспортирована в JSON');
+}
+function импортJSON(){г('фл-импорт').click()}
+function обрИмпорт(вх){
+  const фл=вх.files[0];if(!фл)return;
+  const чт=new FileReader();
+  чт.onload=е=>{try{const дн=JSON.parse(е.target.result);const к=дн.сборка||дн;
+    пФорму();КОНФ_Ф.forEach(ф=>{const э=г(ф.к);if(э)э.value=к[ф.к]||''});обн();увед('Конфигурация импортирована');}
+  catch(е){увед('Ошибка импорта','пр')}};
+  чт.readAsText(фл);вх.value='';
+}
+function экспТекст(){
+  const к=ткнф();const стр=КОНФ_Ф.map(ф=>{const в=взт(ф.к,к[ф.к]);return в?ф.м+': '+в.н+(в.цена?' ('+в.цена.toLocaleString('ru-RU')+' ₽)':''):null}).filter(Boolean);
+  if(!стр.length){увед('Выберите компоненты','пр');return}
+  let итЦ=0;КОНФ_Ф.forEach(ф=>{const в=взт(ф.к,к[ф.к]);if(в?.цена)итЦ+=в.цена});
+  navigator.clipboard?.writeText(стр.join('\n')+(итЦ?'\n\nИтого: '+итЦ.toLocaleString('ru-RU')+' ₽':'')).then(()=>увед('Список скопирован'));
+}
+
+// СЕРВЕРНЫЕ СКРИПТЫ
+function скачатьСкрипт(тип){
+  const скрипты={
+    'парсер':'# Парсер цен DNS/Citilink\n# pip install requests beautifulsoup4\n# python3 parser.py\nimport requests,json,time\nfrom bs4 import BeautifulSoup\ndef search_dns(q):\n    r=requests.get(f"https://www.dns-shop.ru/search/?q={q}",headers={"User-Agent":"Mozilla/5.0"},timeout=10)\n    s=BeautifulSoup(r.text,"html.parser")\n    prices=s.find_all("div",class_="product-buy__price")[:3]\n    return [p.get_text(strip=True) for p in prices]\nprint(search_dns("RTX 4070"))',
+    'сервер':'// Node.js + SQLite сервер\n// npm install express better-sqlite3 cors bcrypt\nconst express=require("express"),Database=require("better-sqlite3"),bcrypt=require("bcrypt");\nconst app=express(),db=new Database("pc.db");\napp.use(require("cors")(),express.json(),express.static("public"));\ndb.exec("CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,login TEXT UNIQUE,name TEXT,hash TEXT);CREATE TABLE IF NOT EXISTS builds(id INTEGER PRIMARY KEY,user_id INTEGER,name TEXT,config TEXT,score TEXT,price TEXT,date TEXT DEFAULT CURRENT_TIMESTAMP);");\napp.post("/api/register",async(q,s)=>{const h=await bcrypt.hash(q.body.password,10);try{db.prepare("INSERT INTO users(login,name,hash)VALUES(?,?,?)").run(q.body.login,q.body.name||q.body.login,h);s.json({ok:true})}catch{s.status(400).json({error:"exists"})}});\napp.listen(3000,()=>console.log("http://localhost:3000"));',
+    'инструкция':'Инструкция по развёртыванию\n\n1. GitHub Pages (бесплатно):\n   - Создайте репозиторий username.github.io\n   - Загрузите конфигуратор-пк.html как index.html\n   - Включите GitHub Pages в Settings\n\n2. Netlify (бесплатно, 1 минута):\n   - Зайдите на netlify.com\n   - Перетащите HTML файл на страницу\n\n3. VPS + Nginx:\n   sudo apt install nginx\n   sudo cp конфигуратор-пк.html /var/www/html/index.html\n   sudo systemctl restart nginx\n\n4. Node.js сервер:\n   npm install express better-sqlite3 cors bcrypt\n   node сервер.js\n   http://localhost:3000'
+  };
+  const имена={'парсер':'parser_prices.py','сервер':'server.js','инструкция':'deployment.txt'};
+  const а=document.createElement('a');
+  а.href='data:text/plain;charset=utf-8,'+encodeURIComponent(скрипты[тип]||'');
+  а.download=имена[тип]||'script.txt';а.click();увед('Скачан: '+имена[тип]);
+}
+
+// === ИССЛЕДОВАТЕЛЬСКИЙ ЗАДЕЛ: ПРОВЕРКА ПЕРЕД ПОКУПКОЙ ===
+// Только сведения, представленные в каталоге; не утверждаем полную физическую совместимость.
+function расчетПокупки(выбор,цель,бюджет){
+  const б=Object.fromEntries(КОНФ_Ф.map(x=>[x.к,БД[x.к]?.[выбор[x.к]]||null]));
+  const ошибки=[],предупреждения=[],нормально=[];
+  const назв={процессор:'процессор',плата:'материнскую плату',память:'оперативную память',видеокарта:'видеокарту',питание:'блок питания',охлаждение:'систему охлаждения',корпус:'корпус'};
+  for(const [к,наименование] of Object.entries(назв)) if(!б[к])ошибки.push({з:'Не выбран компонент',т:'Укажите '+наименование+' в разделе «Конфигуратор».'});
+  if(б.процессор&&б.плата){
+    if(б.процессор.сокет!==б.плата.сокет)ошибки.push({з:'Процессор и плата несовместимы',т:'Разъём процессора '+б.процессор.сокет+', а у платы '+б.плата.сокет+'. Выберите детали с одинаковым разъёмом.'});
+    else нормально.push('Разъёмы процессора и платы совпадают: '+б.плата.сокет+'.');
+  }
+  if(б.плата&&б.память){
+    if(!озуОк(б.плата.озу,б.память.тип))ошибки.push({з:'Несовместимая оперативная память',т:'Плата поддерживает '+б.плата.озу+', выбрана '+б.память.тип+'. Замените память либо плату.'});
+    else if(б.плата.озу==='DDR4/5')предупреждения.push({з:'Уточните ревизию материнской платы',т:'Встроенный справочник допускает два вида памяти. Физическая плата обычно рассчитана на один из них. Сверьте точную модель с производителем.'});
+    else нормально.push('Тип оперативной памяти подходит к материнской плате.');
+  }
+  if(б.процессор&&б.память&&!озуОк(б.процессор.озу,б.память.тип))ошибки.push({з:'Оперативная память не подходит к процессору',т:'Проверьте поколение процессора и память '+б.память.тип+'.'});
+  if(б.плата&&б.корпус){if(!б.корпус.фф.includes(б.плата.форм))ошибки.push({з:'Материнская плата не помещается в корпус',т:'Формат платы: '+б.плата.форм+'. У корпуса поддерживаются '+б.корпус.фф.join(', ')+'.'});else нормально.push('Формат материнской платы поддерживается корпусом.');}
+  if(б.процессор&&б.охлаждение){if(б.охлаждение.макс<б.процессор.тдп)предупреждения.push({з:'Возможна нехватка охлаждения',т:'Тепловая характеристика процессора '+б.процессор.тдп+' Вт, условная характеристика кулера '+б.охлаждение.макс+' Вт. Нужны спецификации мощности процессора под нагрузкой и испытания.'});else нормально.push('Предварительная оценка охлаждения не обнаружила нехватки по условным показателям.');}
+  const нагрузка=(б.процессор?.тдп||0)+(б.видеокарта?.тдп||0)+(б.память?.тдп||0)+40;
+  const питание=б.питание?.вт||0;
+  const минимально=Math.ceil((нагрузка*1.25)/50)*50;
+  if(питание){if(питание<нагрузка)ошибки.push({з:'Мощность блока питания недостаточна',т:'Расчётная нагрузка '+нагрузка+' Вт, мощность блока '+питание+' Вт. Нужен блок с запасом; предварительный ориентир от '+минимально+' Вт.'});
+   else if(питание<нагрузка*1.25)предупреждения.push({з:'Малый запас мощности блока питания',т:'Расчётная нагрузка '+нагрузка+' Вт, блок '+питание+' Вт. Проверьте пиковое потребление видеокарты, разъёмы питания и качество блока.'});
+   else нормально.push('По приблизительному расчёту запас мощности блока питания имеется.');}
+  if(б.процессор&&б.охлаждение)предупреждения.push({з:'Проверьте крепление охлаждения',т:'В исходном каталоге отсутствует список поддерживаемых разъёмов для каждого кулера. Без этих сведений совместимость не подтверждена.'});
+  if(б.видеокарта&&б.корпус)предупреждения.push({з:'Проверьте габариты видеокарты',т:'В каталоге отсутствуют длина конкретной видеокарты и свободное пространство корпуса. Сверьте размеры у производителя.'});
+  предупреждения.push({з:'Накопитель ещё не выбран',т:'Для рабочего компьютера потребуется накопитель. Он не включён в стоимость и должен проверяться отдельно.'});
+  const цена=Object.values(б).reduce((а,в)=>а+(в?.цена||0),0);
+  const бюджетЛимит=Number(бюджет)||0;
+  if(бюджетЛимит>0&&цена>бюджетЛимит)предупреждения.push({з:'Превышен бюджет',т:'Предварительная стоимость '+цена.toLocaleString('ru-RU')+' ₽ выше лимита на '+(цена-бюджетЛимит).toLocaleString('ru-RU')+' ₽.'});
+  if(цель==='нейросети'&&б.видеокарта){const видеопамять=б.видеокарта.пам||0;if(видеопамять<12)предупреждения.push({з:'Память видеокарты может ограничивать работу с моделями',т:'Выбрано '+видеопамять+' ГБ памяти видеокарты. Уточните требования конкретной модели: универсального минимума нет.'});}
+  if(цель==='игры'&&б.память&&/8 гигабайт/i.test(б.память.н))предупреждения.push({з:'Оперативной памяти может быть мало',т:'Для современных игр лучше проверить системные требования и рассмотреть 16 ГБ или больше.'});
+  const статус=ошибки.length?'Есть ошибки':предупреждения.length?'Нужно уточнить':'Предварительная проверка пройдена';
+  return {б,цена,нагрузка,питание,минимально,ошибки,предупреждения,нормально,статус};
+}
+function проверятьБезопасно(стр){return String(стр).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));}
+function проверитьПокупку(){
+ const э=г('эксп-результат');if(!э)return;
+ const цель=г('эксп-цель')?.value||'обычный',бюджет=Number(г('эксп-бюдж')?.value||0);
+ const р=расчетПокупки(ткнф(),цель,бюджет),ф=проверятьБезопасно;
+ let текст=`<div class="эксп-резюме"><b>${ф(р.статус)}</b><div>Стоимость выбранных деталей: <b>${р.цена.toLocaleString('ru-RU')} ₽</b></div><div>Ориентировочная мощность: ${р.нагрузка} Вт. Это не результат измерений.</div><div>Не подтверждена полная физическая совместимость всех компонентов без точных спецификаций.</div></div>`;
+ for(const [сп,кл,значок] of [[р.ошибки,'ошибка','❌'],[р.предупреждения,'пред','⚠️']])for(const в of сп)текст+=`<div class="эксп-стр ${кл}"><strong>${значок} ${ф(в.з)}</strong>${ф(в.т)}</div>`;
+ for(const н of р.нормально)текст+=`<div class="эксп-стр готово">✅ ${ф(н)}</div>`;
+ текст+=`<div class="эксп-пояс">Следующее действие: ${р.ошибки.length?'исправьте несовместимые компоненты и повторите проверку.': 'сверьте неподтверждённые характеристики на сайтах изготовителей перед покупкой.'}</div>`;
+ э.innerHTML=текст;return р;
+}
+function печатьПроверки(){проверитьПокупку();document.body.classList.add('печать-эксп');window.print();setTimeout(()=>document.body.classList.remove('печать-эксп'),1000);}
+
+</script>
+</body>
+</html>
